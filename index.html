@@ -21,6 +21,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--forest);color:#fff;
 header.top .t1{font-weight:700;font-size:16px;letter-spacing:.2px}
 header.top .t2{font-size:12px;opacity:.8}
 header.top .sp{flex:1}
+#hdrCaja{cursor:pointer}
 header.top .chip{background:rgba(255,255,255,.15);border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap}
 main{max-width:760px;margin:0 auto;padding:12px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
@@ -62,6 +63,7 @@ nav.tabs button .badge{background:var(--warn);color:#fff;border-radius:999px;fon
 .prod .n{font-weight:700;font-size:15px}
 .prod .p{color:var(--muted);font-size:13px;margin-top:3px}
 .prod .q{position:absolute;top:8px;right:8px;background:var(--forest);color:#fff;border-radius:999px;min-width:24px;height:24px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.cath{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
 .prod.poke{grid-column:span 2;background:var(--blue-l);border-color:#BCD5EA}
 @media(min-width:560px){.prod.poke{grid-column:span 4}}
 /* carrito */
@@ -108,6 +110,7 @@ nav.tabs button .badge{background:var(--warn);color:#fff;border-radius:999px;fon
 table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 table.t th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 4px}
 table.t td{padding:7px 4px;border-bottom:1px solid #EEF1EA}
+table.t td.right,table.t th.right{white-space:nowrap}
 table.t tr.tot td{font-weight:700;border-top:2px solid var(--forest);border-bottom:0}
 .diff{font-weight:700}.diff.ok{color:var(--ok)}.diff.bad{color:var(--red)}
 .yapegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -223,13 +226,14 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--forest);border-bott
       <div class="field"><label>Nombre del evento</label><input id="cfgEvento"></div>
       <div class="field"><label>Marca</label><input id="cfgMarca"></div>
       <div class="row">
-        <div class="field grow"><label>Código de caja / celular</label><input id="cfgCaja" maxlength="3"></div>
-        <div class="field grow"><label>Responsable</label><input id="cfgCajero" placeholder="Quién toma pedidos"></div>
+        <div class="field grow"><label>Punto de venta de este celular</label><select id="cfgCaja"><option value="R">Restaurante</option><option value="S">Stand</option></select></div>
+        <div class="field grow"><label>Cajero</label><input id="cfgCajero" placeholder="Quién toma pedidos"></div>
       </div>
-      <div class="hint">Si usan más de un celular, pon un código distinto en cada uno (A, B…). Así los números de pedido no se repiten al juntar los respaldos.</div>
+      <div class="hint">Los pedidos del Restaurante se numeran R-001… y los del Stand S-001…</div>
+      <button class="btn sm ghost" id="pinChange" style="margin-top:10px">Cambiar clave de administrador</button>
     </div>
     <div class="card">
-      <h3>Precios de makis</h3>
+      <h3>Precios de la carta</h3>
       <div id="cfgMakis"></div>
     </div>
     <div class="card">
@@ -257,8 +261,8 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--forest);border-bott
 <nav class="tabs" id="tabs">
   <button data-v="nuevo" class="on"><span class="ic">➕</span>Nuevo</button>
   <button data-v="pedidos"><span class="ic">🧾</span><span>Pedidos <span id="tabCount"></span></span></button>
-  <button data-v="reporte"><span class="ic">📊</span>Reporte</button>
-  <button data-v="ajustes"><span class="ic">⚙️</span>Ajustes</button>
+  <button data-v="reporte"><span class="ic">🧮</span>Cierre</button>
+  <button data-v="ajustes"><span class="ic">🔒</span>Ajustes</button>
 </nav>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -278,23 +282,43 @@ const MAKI_ALIASES = {
   kari:['kari','karis','kary','cari','curry','carry','kare'],
   kimura:['kimura','kimuras','quimura','kimora'],
   spicy:['maki spicy','spicy','spaisy','espaisi','spaisi','spicey','spice','espicy','picante'],
-  acevichado:['acevichado','acevichados','acebichado','acebichados','cevichado','ceviche'],
+  acevichado:['maki acevichado','acevichado','acevichados','acebichado','acebichados','cevichado'],
   tuna:['tuna tartare','tuna tartar','tuna','tartare','tartar','atun'],
-  shiro:['shiro','shiros','chiro','siro','shirou']
+  shiro:['shiro','shiros','chiro','siro','shirou'],
+  nig_salmon:['nigiri de salmon','nigiri salmon','nigiris de salmon','nigiris salmon','niguiri salmon','nigiri spicy'],
+  nig_wagyu:['nigiri de wagyu','nigiri wagyu','nigiris de wagyu','nigiris wagyu','wagyu','foie','niguiri wagyu'],
+  nig_conchas:['nigiri de conchas','nigiri conchas','nigiris de conchas','nigiris conchas','conchas','niguiri conchas'],
+  tiradito:['tiradito de salmon','tiradito','tiraditos'],
+  ceviche:['ceviche pesca del dia','ceviche','ceviches','cebiche','cebiches'],
+  croquetas:['croquetas de yuca','croquetas','croqueta','croquetitas'],
+  cheese:['cheese fingers','cheese finger','chis fingers','chees fingers','dedos de queso','fingers'],
+  tacos:['tacos nikkei','tacos','taco','taquitos'],
+  tarta:['tarta de queso','tarta','tartas','cheesecake','chesecake','postre']
 };
+const CATS = ['Makis','Nigiris','Entradas','Postres'];
 const POKE_ALIASES = ['arma tu poke','poke','pokes','pokee','poque','boke','bowl','bowls'];
 
+const CFG_VERSION = 2;
 const DEFAULT_CONFIG = {
-  evento:'Evento Paddle', marca:'Nikkei', caja:'A', cajero:'',
+  v:CFG_VERSION, evento:'Evento Paddle', marca:'Nikkei', caja:'A', cajero:'',
   makis:[
-    {id:'avocado',name:'Avocado',price:32},
-    {id:'parmesano',name:'Parmesano',price:32},
-    {id:'kari',name:'Kari',price:42},
-    {id:'kimura',name:'Kimura',price:42},
-    {id:'spicy',name:'Maki Spicy',price:32},
-    {id:'acevichado',name:'Acevichado',price:32},
-    {id:'tuna',name:'Tuna Tartare',price:42},
-    {id:'shiro',name:'Shiro',price:42}
+    {id:'avocado',cat:'Makis',name:'Maki Avocado',price:32},
+    {id:'parmesano',cat:'Makis',name:'Maki Parmesano',price:32},
+    {id:'kari',cat:'Makis',name:'Maki Kari',price:42},
+    {id:'kimura',cat:'Makis',name:'Maki Kimura',price:42},
+    {id:'spicy',cat:'Makis',name:'Maki Spicy',price:32},
+    {id:'acevichado',cat:'Makis',name:'Maki Acevichado',price:32},
+    {id:'tuna',cat:'Makis',name:'Maki Tuna Tartare',price:42},
+    {id:'shiro',cat:'Makis',name:'Maki Shiro',price:42},
+    {id:'nig_salmon',cat:'Nigiris',name:'Nigiri salmón, salsa spicy (2 und)',price:34},
+    {id:'nig_wagyu',cat:'Nigiris',name:'Nigiri wagyu, foie y trufa (2 und)',price:34},
+    {id:'nig_conchas',cat:'Nigiris',name:'Nigiri conchas flameadas (2 und)',price:34},
+    {id:'tiradito',cat:'Entradas',name:'Tiradito de salmón',price:46},
+    {id:'ceviche',cat:'Entradas',name:'Ceviche pesca del día',price:42},
+    {id:'croquetas',cat:'Entradas',name:'Croquetas de yuca (4 und)',price:34},
+    {id:'cheese',cat:'Entradas',name:'Cheese fingers (4 und)',price:24},
+    {id:'tacos',cat:'Entradas',name:'Tacos Nikkei (2 und)',price:28},
+    {id:'tarta',cat:'Postres',name:'Tarta de queso con caramelo de miso',price:28}
   ],
   poke:{
     name:'Arma tu poke', price:0,
@@ -309,8 +333,17 @@ const DEFAULT_CONFIG = {
 };
 
 function loadConfig(){
-  try{ const c = JSON.parse(localStorage.getItem('pp_cfg')||'null'); if(c && c.makis && c.poke) return c; }catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  const d = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  try{
+    const c = JSON.parse(localStorage.getItem('pp_cfg')||'null');
+    if(c && c.makis && c.poke){
+      if(c.v===CFG_VERSION) return c;
+      // migración: carta nueva, se conserva lo configurado del evento y del poke
+      d.evento=c.evento||d.evento; d.marca=c.marca||d.marca; d.caja=c.caja||d.caja; d.cajero=c.cajero||''; d.poke=c.poke;
+      try{ localStorage.setItem('pp_cfg', JSON.stringify(d)); }catch(e){}
+    }
+  }catch(e){}
+  return d;
 }
 function saveConfigLS(){ try{ localStorage.setItem('pp_cfg', JSON.stringify(CFG)); }catch(e){} }
 let CFG = loadConfig();
@@ -359,21 +392,26 @@ function newCart(){ return {lines:[], pay:null, photo:null, thumb:null}; }
 function renderHeader(){
   $('#hdrEvento').textContent = CFG.evento || 'Evento';
   $('#hdrSub').textContent = (CFG.marca||'') + ' · Toma de pedidos' + (CFG.cajero? ' · '+CFG.cajero : '');
-  $('#hdrCaja').textContent = 'Caja ' + (CFG.caja||'A');
+  $('#hdrCaja').textContent = myPunto() ? (PUNTOS[myPunto()] + (cajaCerrada()?' · cerrada':'')) : 'Elegir punto';
   const tot = orders.filter(o=>o.status!=='anulado').reduce((a,o)=>a+o.total,0);
   $('#hdrTotal').textContent = money(tot);
   const pend = orders.filter(o=>o.status!=='anulado' && o.pay==='YAPE' && !o.hasPhoto).length;
   $('#tabCount').innerHTML = pend ? '<span class="badge">'+pend+'</span>' : '';
-  $('#pokeWarn').innerHTML = (+CFG.poke.price>0) ? '' : '<div class="banner warn"><b>Falta el precio del «Arma tu poke».</b> Defínelo en Ajustes antes de vender pokes (no estaba en la carta del evento).</div>';
+  $('#pokeWarn').innerHTML = (cajaCerrada() ? '<div class="banner warn"><b>Caja cerrada</b> a las '+hhmm(CIERRES[myPunto()].ts)+'. Ya no se pueden registrar pedidos en este celular. Envía el Excel a Diego desde «Cierre».</div>' : '') + ((+CFG.poke.price>0) ? '' : '<div class="banner warn"><b>Falta el precio del «Arma tu poke».</b> Pídele al administrador que lo defina en Ajustes.</div>');
 }
 
 function renderProducts(){
   const qtyBy = {};
   cart.lines.forEach(l=>{ const k = l.kind==='poke' ? 'poke' : l.pid; qtyBy[k]=(qtyBy[k]||0)+l.qty; });
   let h = '';
-  CFG.makis.forEach(m=>{
-    h += '<button class="prod" data-add="'+esc(m.id)+'"><div class="n">'+esc(m.name)+'</div><div class="p">Maki · '+money(m.price)+'</div>'+(qtyBy[m.id]?'<span class="q">'+qtyBy[m.id]+'</span>':'')+'</button>';
+  CATS.forEach(cat=>{
+    const items = CFG.makis.filter(m=>(m.cat||'Makis')===cat); if(!items.length) return;
+    h += '<div class="cath">'+esc(cat)+'</div>';
+    items.forEach(m=>{
+      h += '<button class="prod" data-add="'+esc(m.id)+'"><div class="n">'+esc(m.name.replace(/^Maki /,''))+'</div><div class="p">'+money(m.price)+'</div>'+(qtyBy[m.id]?'<span class="q">'+qtyBy[m.id]+'</span>':'')+'</button>';
+    });
   });
+  h += '<div class="cath">Pokes</div>';
   h += '<button class="prod poke" data-add="poke"><div class="n">🥗 '+esc(CFG.poke.name)+'</div><div class="p">'+(+CFG.poke.price>0?money(CFG.poke.price)+' · elegir toppings':'Precio pendiente — ver Ajustes')+'</div>'+(qtyBy.poke?'<span class="q">'+qtyBy.poke+'</span>':'')+'</button>';
   $('#prodGrid').innerHTML = h;
 }
@@ -398,7 +436,7 @@ function renderCart(){
         return '<div class="line"><div class="grow"><div class="nm">'+esc(CFG.poke.name)+'</div><div class="dt">'+(det?esc(det):'<span style="color:var(--warn);font-weight:700">Falta elegir toppings</span>')+'</div></div>'+
           '<div class="right"><div style="font-weight:700">'+money(pokeLinePrice(l.sel))+'</div><div class="row" style="gap:4px;margin-top:4px"><button class="btn sm ghost" data-poke="'+i+'">Editar</button><button class="btn sm red" data-del="'+i+'">✕</button></div></div></div>';
       }
-      return '<div class="line"><div class="grow"><div class="nm">'+esc(l.name)+'</div><div class="dt">Maki · '+money(l.unit)+' c/u</div></div>'+
+      return '<div class="line"><div class="grow"><div class="nm">'+esc(l.name)+'</div><div class="dt">'+money(l.unit)+' c/u</div></div>'+
         '<div class="qty"><button data-dec="'+i+'">−</button><span>'+l.qty+'</span><button data-inc="'+i+'">+</button></div>'+
         '<div class="right" style="min-width:76px;font-weight:700">'+money(l.qty*l.unit)+'</div></div>';
     }).join('');
@@ -455,8 +493,8 @@ function openPoke(idx){
     }
   };
 }
-function closeModal(){ $('#modal').classList.remove('on'); $('#sheet').onclick=null; }
-$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') { closeModal(); renderCart(); renderOrders(); } });
+function closeModal(){ $('#modal').classList.remove('on'); $('#sheet').onclick=null; $('#sheet').onkeydown=null; }
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' && !$('#modal').dataset.lock) { closeModal(); renderCart(); renderOrders(); } });
 
 /* ================= VOICE PARSER ================= */
 const NUMW = {un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,veinte:20};
@@ -577,7 +615,8 @@ async function handlePhoto(file){
   if(!file) return;
   try{
     const full = await compress(file, 1400, 0.72), thumb = await compress(file, 220, 0.6);
-    if(photoTarget){
+    if(photoTarget==='lote'){ lotePend.push({full, thumb:await compress(file, 300, 0.65)}); renderReport(); toast('Foto del cierre de lote agregada'); }
+    else if(photoTarget){
       const o = orders.find(x=>x.id===photoTarget);
       if(o){ await dbPut('photos',{id:o.id, data:full}); o.hasPhoto = true; o.thumb = thumb; o.log=(o.log||[]); o.log.push({ts:new Date().toISOString(), a:'Captura adjuntada'}); await dbPut('orders',o); toast('Captura adjuntada al pedido '+o.num); renderOrders(); renderHeader(); }
     } else { cart.photo = full; cart.thumb = thumb; renderCart(); }
@@ -593,7 +632,7 @@ $('#galBtn').addEventListener('click', ()=>{ photoTarget=null; $('#fileGal').cli
 $('#prodGrid').addEventListener('click', e=>{
   const b = e.target.closest('[data-add]'); if(!b) return;
   if(b.dataset.add==='poke'){
-    if(!(+CFG.poke.price>0)){ toast('Primero define el precio del poke en Ajustes', 3500); return; }
+    if(!(+CFG.poke.price>0)){ toast('Falta el precio del poke: pídeselo al administrador', 3500); return; }
     addPoke(true); renderCart();
   } else { addMaki(b.dataset.add,1); renderCart(); }
 });
@@ -620,9 +659,11 @@ function nextNum(){
 }
 
 $('#saveBtn').addEventListener('click', async ()=>{
+  if(!myPunto()){ askPunto(true); return; }
+  if(cajaCerrada()){ toast('La caja está cerrada. Solo el administrador puede reabrirla.', 3500); return; }
   if(!cart.lines.length){ toast('El pedido está vacío'); return; }
   if(!cart.pay){ toast('Elige el método de pago: POS o Yape'); return; }
-  if(cart.lines.some(l=>l.kind==='poke') && !(+CFG.poke.price>0)){ toast('Define el precio del poke en Ajustes', 3500); return; }
+  if(cart.lines.some(l=>l.kind==='poke') && !(+CFG.poke.price>0)){ toast('Falta el precio del poke: pídeselo al administrador', 3500); return; }
   const noTop = cart.lines.findIndex(l=>l.kind==='poke' && !l.sel.some(s=>s.opts.length));
   if(noTop>=0){ toast('Falta elegir los toppings de un poke'); openPoke(noTop); return; }
   const id = uid(), ts = new Date().toISOString();
@@ -630,7 +671,7 @@ $('#saveBtn').addEventListener('click', async ()=>{
     ? {kind:'poke', pid:'poke', name:CFG.poke.name, qty:1, unit:pokeLinePrice(l.sel), detail:pokeDetail(l.sel), sel:l.sel}
     : {kind:'maki', pid:l.pid, name:l.name, qty:l.qty, unit:l.unit, detail:''});
   const o = {
-    id, num:nextNum(), caja:(CFG.caja||'A').toUpperCase(), cajero:CFG.cajero||'', ts, items,
+    id, num:nextNum(), caja:myPunto(), punto:myPunto(), cajero:CFG.cajero||'', ts, items,
     total: r2(items.reduce((a,i)=>a+i.qty*i.unit,0)), pay:cart.pay,
     client:$('#clientIn').value.trim(), note:$('#noteIn').value.trim(), op: cart.pay==='YAPE' ? $('#opIn').value.trim() : '',
     hasPhoto: !!(cart.pay==='YAPE' && cart.photo), thumb: cart.pay==='YAPE' ? cart.thumb : null, status:'ok', log:[]
@@ -661,7 +702,7 @@ function renderOrders(){
     const an = o.status==='anulado';
     const pic = o.pay==='YAPE' ? (o.hasPhoto && o.thumb ? '<img class="thumb" src="'+o.thumb+'" data-view="'+o.id+'" alt="">' : '<div class="nothumb">SIN<br>CAPTURA</div>') : '';
     return '<div class="ord'+(an?' anul':'')+'">'+pic+'<div class="grow">'+
-      '<div class="row"><b>'+esc(o.num)+'</b><span class="muted small">'+hhmm(o.ts)+'</span><span class="grow"></span><span class="tag '+o.pay+'">'+(o.pay==='YAPE'?'Yape':'POS')+'</span>'+(an?' <span class="tag anul">Anulado</span>':'')+'</div>'+
+      '<div class="row"><b>'+esc(o.num)+'</b><span class="muted small">'+hhmm(o.ts)+(puntoDe(o)!==myPunto()?' · '+esc(PUNTOS[puntoDe(o)]):'')+'</span><span class="grow"></span><span class="tag '+o.pay+'">'+(o.pay==='YAPE'?'Yape':'POS')+'</span>'+(an?' <span class="tag anul">Anulado</span>':'')+'</div>'+
       '<div class="small" style="margin-top:4px">'+esc(itemsText(o))+'</div>'+
       (o.client?'<div class="small muted">Cliente: '+esc(o.client)+'</div>':'')+
       (o.note?'<div class="small muted">Nota: '+esc(o.note)+'</div>':'')+
@@ -669,10 +710,10 @@ function renderOrders(){
       (an&&o.anulReason?'<div class="small" style="color:var(--red)">Motivo: '+esc(o.anulReason)+'</div>':'')+
       '<div class="row" style="margin-top:4px"><span class="grow"></span><b style="font-size:17px">'+money(o.total)+'</b></div>'+
       '<div class="acts">'+
-        (an ? '<button class="btn sm ghost" data-restore="'+o.id+'">Restaurar</button>' :
+        (an ? '<button class="btn sm ghost" data-restore="'+o.id+'">🔒 Restaurar</button>' :
           '<button class="btn sm ghost" data-switch="'+o.id+'">Cambiar a '+(o.pay==='YAPE'?'POS':'Yape')+'</button>'+
           (o.pay==='YAPE' ? '<button class="btn sm ghost" data-cam="'+o.id+'">📷 '+(o.hasPhoto?'Cambiar':'Adjuntar')+' captura</button>' : '')+
-          '<button class="btn sm red" data-anul="'+o.id+'">Anular</button>')+
+          '<button class="btn sm red" data-anul="'+o.id+'">🔒 Anular</button>')+
       '</div></div></div>';
   }).join('');
 }
@@ -689,18 +730,82 @@ $('#ordList').addEventListener('click', async e=>{
     $('#sheet').onclick = async ev=>{ if(ev.target.closest('[data-no]')) return closeModal(); if(ev.target.closest('[data-yes]')){ o.log=(o.log||[]); o.log.push({ts:new Date().toISOString(), a:'Método '+o.pay+' → '+to}); o.pay=to; if(to==='POS'){ o.op=''; } await dbPut('orders',o); closeModal(); renderOrders(); renderHeader(); toast(o.num+' ahora es '+(to==='YAPE'?'Yape':'POS')); } };
     return;
   }
-  if(b.dataset.anul){
+  if(b.dataset.anul){ requireAdmin('Anular un pedido lo saca de las ventas.', ()=>{
     $('#sheet').innerHTML = '<h2>Anular '+esc(o.num)+'</h2><p class="small muted">'+esc(itemsText(o))+' · '+money(o.total)+'</p><div class="field"><label>Motivo (obligatorio)</label><input id="anR" placeholder="Ej. cliente se arrepintió, pedido duplicado"></div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-no>Cancelar</button><button class="btn red" data-yes>Anular pedido</button></div>';
     $('#modal').classList.add('on');
     $('#sheet').onclick = async ev=>{ if(ev.target.closest('[data-no]')) return closeModal(); if(ev.target.closest('[data-yes]')){ const r=$('#anR').value.trim(); if(!r){ toast('Escribe el motivo'); return; } o.status='anulado'; o.anulReason=r; o.log=(o.log||[]); o.log.push({ts:new Date().toISOString(), a:'Anulado: '+r}); await dbPut('orders',o); closeModal(); renderOrders(); renderHeader(); toast(o.num+' anulado'); } };
-    return;
+    }); return;
   }
-  if(b.dataset.restore){ o.status='ok'; o.log=(o.log||[]); o.log.push({ts:new Date().toISOString(), a:'Restaurado'}); await dbPut('orders',o); renderOrders(); renderHeader(); toast(o.num+' restaurado'); }
+  if(b.dataset.restore){ requireAdmin('Restaurar vuelve a sumar el pedido a las ventas.', async ()=>{ o.status='ok'; o.log=(o.log||[]); o.log.push({ts:new Date().toISOString(), a:'Restaurado'}); await dbPut('orders',o); renderOrders(); renderHeader(); toast(o.num+' restaurado'); }); }
 });
 
+/* ================= PUNTOS DE VENTA, ADMIN Y CIERRE ================= */
+const PUNTOS = {R:'Restaurante', S:'Stand'};
+const puntoDe = o => (o.punto && PUNTOS[o.punto]) ? o.punto : (o.caja==='S' ? 'S' : 'R');
+const myPunto = () => (PUNTOS[CFG.caja] ? CFG.caja : null);
+function loadCierres(){ try{ return JSON.parse(lsGet('pp_cierres','{}'))||{}; }catch(e){ return {}; } }
+function saveCierres(c){ lsSet('pp_cierres', JSON.stringify(c)); }
+let CIERRES = loadCierres();
+const cajaCerrada = () => !!(myPunto() && CIERRES[myPunto()]);
+let lotePend = [];   // fotos del cierre de lote aún no confirmadas
+
+/* --- clave de administrador --- */
+let adminUntil = 0;
+function hasPin(){ return !!lsGet('pp_pin',''); }
+function requireAdmin(why, cb){
+  if(Date.now() < adminUntil){ cb(); return; }
+  if(!hasPin()){
+    $('#sheet').innerHTML = '<h2>Crear clave de administrador</h2><p class="small muted">Solo quien tenga esta clave podrá entrar a Ajustes, anular pedidos, cambiar el punto de venta o reabrir la caja. No se la des al cajero.</p>'+
+      '<div class="field"><label>Clave (4 a 6 números)</label><input id="pin1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>'+
+      '<div class="field"><label>Repite la clave</label><input id="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>'+
+      '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-no>Cancelar</button><button class="btn pri" data-yes>Guardar clave</button></div>';
+    $('#modal').classList.add('on');
+    $('#sheet').onclick = ev=>{
+      if(ev.target.closest('[data-no]')) return closeModal();
+      if(ev.target.closest('[data-yes]')){
+        const a=$('#pin1').value.trim(), b=$('#pin2').value.trim();
+        if(!/^\d{4,6}$/.test(a)){ toast('La clave debe tener de 4 a 6 números'); return; }
+        if(a!==b){ toast('Las claves no coinciden'); return; }
+        lsSet('pp_pin', a); adminUntil = Date.now()+5*60*1000; closeModal(); toast('Clave creada'); cb();
+      }
+    };
+    setTimeout(()=>{ const i=$('#pin1'); if(i) i.focus(); }, 50);
+    return;
+  }
+  $('#sheet').innerHTML = '<h2>🔒 Solo administrador</h2><p class="small muted">'+esc(why)+'</p><div class="field"><label>Clave de administrador</label><input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>'+
+    '<div class="btns" style="margin-top:12px"><button class="btn ghost" data-no>Cancelar</button><button class="btn pri" data-yes>Entrar</button></div>';
+  $('#modal').classList.add('on');
+  const go = ()=>{ if($('#pinIn').value.trim()===lsGet('pp_pin','')){ adminUntil = Date.now()+5*60*1000; closeModal(); cb(); } else { toast('Clave incorrecta'); $('#pinIn').value=''; } };
+  $('#sheet').onclick = ev=>{ if(ev.target.closest('[data-no]')) return closeModal(); if(ev.target.closest('[data-yes]')) go(); };
+  $('#sheet').onkeydown = ev=>{ if(ev.key==='Enter') go(); };
+  setTimeout(()=>{ const i=$('#pinIn'); if(i) i.focus(); }, 50);
+}
+
+/* --- elegir usuario (punto de venta) --- */
+function askPunto(force){
+  if(myPunto() && !force) return;
+  $('#sheet').innerHTML = '<h2>¿Dónde se usa este celular?</h2><p class="small muted">Cada pedido queda registrado con su punto de venta para saber cuánto vendió cada uno.</p>'+
+    '<div class="btns" style="margin-top:12px"><button class="btn '+(CFG.caja==='R'?'pri':'ghost')+'" data-p="R" style="padding:22px 10px;font-size:17px">🍣 Restaurante</button><button class="btn '+(CFG.caja==='S'?'pri':'ghost')+'" data-p="S" style="padding:22px 10px;font-size:17px">🏓 Stand</button></div>'+
+    '<div class="field"><label>Nombre del cajero</label><input id="cajIn" value="'+esc(CFG.cajero||'')+'" placeholder="Quién toma los pedidos"></div>'+
+    '<button class="btn pri block" style="margin-top:12px" data-ok>Empezar</button>';
+  $('#modal').classList.add('on'); $('#modal').dataset.lock='1';
+  let sel = myPunto();
+  $('#sheet').onclick = ev=>{
+    const p = ev.target.closest('[data-p]');
+    if(p){ sel = p.dataset.p; $('#sheet').querySelectorAll('[data-p]').forEach(x=>{ x.classList.toggle('pri', x===p); x.classList.toggle('ghost', x!==p); }); return; }
+    if(ev.target.closest('[data-ok]')){
+      if(!sel){ toast('Elige Restaurante o Stand'); return; }
+      CFG.caja = sel; CFG.cajero = $('#cajIn').value.trim(); saveConfigLS();
+      delete $('#modal').dataset.lock; closeModal(); renderAll(); toast('Usuario: '+PUNTOS[sel]);
+    }
+  };
+}
+
 /* ================= REPORTE ================= */
-function computeReport(){
-  const ok = orders.filter(o=>o.status!=='anulado');
+let repScope = null; // 'R' | 'S' | 'all'
+function computeReport(scope){
+  const base = scope && scope!=='all' ? orders.filter(o=>puntoDe(o)===scope) : orders.slice();
+  const ok = base.filter(o=>o.status!=='anulado');
   const pos = ok.filter(o=>o.pay==='POS'), yape = ok.filter(o=>o.pay==='YAPE');
   const sum = a => r2(a.reduce((x,o)=>x+o.total,0));
   const prods = {};
@@ -713,26 +818,68 @@ function computeReport(){
     prods[k].qty += i.qty; prods[k].amt = r2(prods[k].amt + i.qty*i.unit);
     if(i.kind==='poke') (i.sel||[]).forEach(g=>g.opts.forEach(op=>{ const kk=g.group+': '+op.n; tops[kk]=(tops[kk]||0)+1; }));
   }));
-  return {ok, pos, yape, anul:orders.filter(o=>o.status==='anulado'), tot:sum(ok), posT:sum(pos), yapeT:sum(yape), prods, tops, sinFoto: yape.filter(o=>!o.hasPhoto)};
+  return {ok, pos, yape, anul:base.filter(o=>o.status==='anulado'), tot:sum(ok), posT:sum(pos), yapeT:sum(yape), prods, tops, sinFoto: yape.filter(o=>!o.hasPhoto)};
 }
-function cuadreRow(label, sys, key){
-  const real = lsGet('pp_real_'+key, '');
-  const d = real==='' ? null : r2((+real) - sys);
-  return '<tr><td><b>'+label+'</b></td><td class="right">'+money(sys)+'</td><td class="right"><input data-real="'+key+'" inputmode="decimal" value="'+esc(real)+'" placeholder="0.00" style="width:100px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:6px;background:#FFFBE6"></td><td class="right diff '+(d===null?'':(Math.abs(d)<0.005?'ok':'bad'))+'">'+(d===null?'—':(d>0?'+':'')+money(d).replace('S/ -','-S/ '))+'</td></tr>';
+function byPunto(){
+  return Object.keys(PUNTOS).map(p=>{ const R=computeReport(p); return {p, name:PUNTOS[p], n:R.ok.length, pos:R.posT, yape:R.yapeT, tot:R.tot, posN:R.pos.length, yapeN:R.yape.length}; });
 }
+const realKey = (m,p) => 'pp_real_'+m+'_'+p;
+function diffHtml(d){ return d===null?'—':(d>0?'+':'')+money(d).replace('S/ -','-S/ '); }
+function diffCls(d){ return d===null?'':(Math.abs(d)<0.005?'ok':'bad'); }
+
+function cierreCardHtml(p){
+  const R = computeReport(p), c = CIERRES[p];
+  if(c){
+    const dP = r2(c.posReal - R.posT), dY = r2(c.yapeReal - R.yapeT);
+    const changed = Math.abs(c.posApp-R.posT)>0.005 || Math.abs(c.yapeApp-R.yapeT)>0.005;
+    return '<div class="card" style="border:2px solid var(--forest)"><h3>✅ Caja cerrada · '+esc(PUNTOS[p])+'</h3>'+
+      '<div class="small muted">'+fdate(c.ts)+' '+hhmm(c.ts)+(c.cajero?' · Cajero: '+esc(c.cajero):'')+'</div>'+
+      (changed?'<div class="banner warn" style="margin-top:8px">Hubo cambios en los pedidos después del cierre. Las diferencias se recalculan con los montos actuales.</div>':'')+
+      '<table class="t" style="margin-top:8px"><thead><tr><th>Medio</th><th class="right">Según app</th><th class="right">Real</th><th class="right">Diferencia</th></tr></thead><tbody>'+
+      '<tr><td><b>POS</b></td><td class="right">'+money(R.posT)+'</td><td class="right">'+money(c.posReal)+'</td><td class="right diff '+diffCls(dP)+'">'+diffHtml(dP)+'</td></tr>'+
+      '<tr><td><b>Yape</b></td><td class="right">'+money(R.yapeT)+'</td><td class="right">'+money(c.yapeReal)+'</td><td class="right diff '+diffCls(dY)+'">'+diffHtml(dY)+'</td></tr>'+
+      '<tr class="tot"><td>Total</td><td class="right">'+money(R.tot)+'</td><td class="right">'+money(r2(c.posReal+c.yapeReal))+'</td><td class="right diff '+diffCls(r2(dP+dY))+'">'+diffHtml(r2(dP+dY))+'</td></tr></tbody></table>'+
+      (c.lote&&c.lote.length?'<div class="small" style="margin-top:10px;font-weight:700">Cierre de lote POS</div><div class="yapegrid" style="margin-top:6px">'+c.lote.map(l=>'<figure><img src="'+l.thumb+'" data-lote="'+esc(l.id)+'" alt=""></figure>').join('')+'</div>':'<div class="banner warn" style="margin-top:8px">Sin foto del cierre de lote.</div>')+
+      (c.obs?'<div class="small" style="margin-top:8px"><b>Observaciones:</b> '+esc(c.obs)+'</div>':'')+
+      (p===myPunto()?'<button class="btn sm ghost" id="reopenBtn" style="margin-top:10px">🔒 Reabrir caja (administrador)</button>':'')+
+      '</div>';
+  }
+  if(p!==myPunto()) return '<div class="card"><h3>Cierre · '+esc(PUNTOS[p])+'</h3><div class="muted small">Este punto aún no envía su cierre a este celular. Pídele su respaldo y súbelo en Ajustes → Importar.</div></div>';
+  const rp = lsGet(realKey('pos',p),''), ry = lsGet(realKey('yape',p),'');
+  const dP = rp===''?null:r2(+rp-R.posT), dY = ry===''?null:r2(+ry-R.yapeT);
+  const inp = (m,v)=>'<input data-real="'+m+'" inputmode="decimal" value="'+esc(v)+'" placeholder="0.00" style="width:100px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:6px;background:#FFFBE6">';
+  return '<div class="card" style="border:2px solid var(--forest)"><h3>Cierre de caja · '+esc(PUNTOS[p])+'</h3>'+
+    '<div class="small muted" style="margin-bottom:6px">1) Saca el cierre de lote en el POS. 2) Ingresa el total del lote y lo recibido en Yape (celdas amarillas). 3) Toma foto del ticket de cierre de lote. 4) Cierra la caja.</div>'+
+    '<table class="t"><thead><tr><th>Medio</th><th class="right">Según app</th><th class="right">Real</th><th class="right">Diferencia</th></tr></thead><tbody>'+
+    '<tr><td><b>POS</b><div class="small muted">total del lote</div></td><td class="right">'+money(R.posT)+'</td><td class="right">'+inp('pos',rp)+'</td><td class="right diff '+diffCls(dP)+'">'+diffHtml(dP)+'</td></tr>'+
+    '<tr><td><b>Yape</b><div class="small muted">recibido en la app</div></td><td class="right">'+money(R.yapeT)+'</td><td class="right">'+inp('yape',ry)+'</td><td class="right diff '+diffCls(dY)+'">'+diffHtml(dY)+'</td></tr></tbody></table>'+
+    '<div class="photoBox" style="background:var(--pos-l);border-color:#BCD5EA"><div class="small"><b>Foto del cierre de lote POS</b> <span class="muted">(obligatoria; puedes agregar más de una)</span></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn sm pri grow" id="loteCam">📷 Tomar foto</button><button class="btn sm ghost grow" id="loteGal">🖼️ Galería</button></div>'+
+    (lotePend.length?'<div class="yapegrid" style="margin-top:8px">'+lotePend.map((l,i)=>'<figure><img src="'+l.thumb+'" alt=""><button class="btn sm red block" style="margin-top:4px" data-rml="'+i+'">Quitar</button></figure>').join('')+'</div>':'')+
+    '</div>'+
+    '<div class="field"><label>Observaciones (opcional)</label><textarea id="cierreObs" rows="2" placeholder="Ej. diferencia por propina, pedido pagado en efectivo…">'+esc(lsGet('pp_obs_'+p,''))+'</textarea></div>'+
+    '<button class="btn pri block" id="cerrarBtn" style="margin-top:12px">Cerrar caja</button></div>';
+}
+
 function renderReport(){
-  const R = computeReport();
-  let h = '';
+  if(!repScope) repScope = myPunto() || 'all';
+  const R = computeReport(repScope);
+  const scopeName = repScope==='all' ? 'Todos los puntos' : PUNTOS[repScope];
+  let h = '<div class="filters" id="repScope">'+Object.keys(PUNTOS).map(p=>'<button data-sc="'+p+'" class="'+(repScope===p?'on':'')+'">'+PUNTOS[p]+(p===myPunto()?' (este celular)':'')+'</button>').join('')+'<button data-sc="all" class="'+(repScope==='all'?'on':'')+'">Todos</button></div>';
   if(R.sinFoto.length) h += '<div class="banner warn"><b>'+R.sinFoto.length+' pedido(s) Yape sin captura</b> por '+money(R.sinFoto.reduce((a,o)=>a+o.total,0))+'. Adjúntalas en Pedidos → «Yape sin captura».</div>';
   h += '<div class="kpis">'+
-    '<div class="kpi all"><div class="l">Total vendido</div><div class="v">'+money(R.tot)+'</div><div class="s">'+R.ok.length+' pedidos válidos'+(R.anul.length?' · '+R.anul.length+' anulado(s) no suman':'')+'</div></div>'+
+    '<div class="kpi all"><div class="l">Total vendido · '+esc(scopeName)+'</div><div class="v">'+money(R.tot)+'</div><div class="s">'+R.ok.length+' pedidos válidos'+(R.anul.length?' · '+R.anul.length+' anulado(s) no suman':'')+'</div></div>'+
     '<div class="kpi pos"><div class="l">POS</div><div class="v">'+money(R.posT)+'</div><div class="s">'+R.pos.length+' pedidos</div></div>'+
     '<div class="kpi yape"><div class="l">Yape</div><div class="v">'+money(R.yapeT)+'</div><div class="s">'+R.yape.length+' pedidos · '+(R.yape.length-R.sinFoto.length)+' con captura</div></div>'+
   '</div>';
-  h += '<div class="card"><h3>Cuadre de caja</h3><div class="small muted" style="margin-bottom:6px">Ingresa lo que marca el cierre del POS y lo recibido en la app Yape (celdas amarillas).</div>'+
-    '<table class="t"><thead><tr><th>Medio</th><th class="right">Según app</th><th class="right">Real</th><th class="right">Diferencia</th></tr></thead><tbody>'+
-    cuadreRow('POS', R.posT, 'pos') + cuadreRow('Yape', R.yapeT, 'yape') + '</tbody></table></div>';
-  h += '<div class="card"><h3>Vendido por producto</h3><table class="t"><thead><tr><th>Producto</th><th class="right">Cant.</th><th class="right">Importe</th></tr></thead><tbody>';
+  const BP = byPunto();
+  h += '<div class="card"><h3>Ventas por punto</h3><table class="t"><thead><tr><th>Punto</th><th class="right">Pedidos</th><th class="right">POS</th><th class="right">Yape</th><th class="right">Total</th></tr></thead><tbody>'+
+    BP.map(b=>'<tr><td><b>'+esc(b.name)+'</b>'+(CIERRES[b.p]?' <span class="tag POS">cerrada</span>':'')+'</td><td class="right">'+b.n+'</td><td class="right">'+money(b.pos)+'</td><td class="right">'+money(b.yape)+'</td><td class="right"><b>'+money(b.tot)+'</b></td></tr>').join('')+
+    '<tr class="tot"><td>Total</td><td class="right">'+BP.reduce((a,b)=>a+b.n,0)+'</td><td class="right">'+money(BP.reduce((a,b)=>a+b.pos,0))+'</td><td class="right">'+money(BP.reduce((a,b)=>a+b.yape,0))+'</td><td class="right">'+money(BP.reduce((a,b)=>a+b.tot,0))+'</td></tr></tbody></table>'+
+    '<div class="hint">Cada celular guarda solo sus pedidos. Para ver ambos puntos juntos, importa en uno el respaldo del otro (Ajustes → Importar).</div></div>';
+  if(repScope==='all') Object.keys(PUNTOS).forEach(p=>{ if(CIERRES[p] || p===myPunto()) h += cierreCardHtml(p); });
+  else h += cierreCardHtml(repScope);
+  h += '<div class="card"><h3>Vendido por producto · '+esc(scopeName)+'</h3><table class="t"><thead><tr><th>Producto</th><th class="right">Cant.</th><th class="right">Importe</th></tr></thead><tbody>';
   let tq=0, ta=0;
   Object.keys(R.prods).forEach(k=>{ const p=R.prods[k]; if(!p.qty) return; tq+=p.qty; ta+=p.amt; h+='<tr><td>'+esc(k)+'</td><td class="right">'+p.qty+'</td><td class="right">'+money(p.amt)+'</td></tr>'; });
   h += '<tr class="tot"><td>Total</td><td class="right">'+tq+'</td><td class="right">'+money(ta)+'</td></tr></tbody></table>';
@@ -747,29 +894,71 @@ function renderReport(){
   h += R.pos.length ? '<table class="t"><thead><tr><th>N°</th><th>Hora</th><th>Detalle</th><th class="right">Total</th></tr></thead><tbody>'+R.pos.slice().sort((a,b)=>a.ts.localeCompare(b.ts)).map(o=>'<tr><td>'+esc(o.num)+'</td><td>'+hhmm(o.ts)+'</td><td class="small">'+esc(itemsText(o))+'</td><td class="right">'+money(o.total)+'</td></tr>').join('')+'<tr class="tot"><td colspan="3">Total POS</td><td class="right">'+money(R.posT)+'</td></tr></tbody></table>' : '<div class="muted small">Sin pedidos POS.</div>';
   h += '</div>';
   h += '<div class="card"><h3>Enviar a Diego</h3><div class="btns">'+
-    '<button class="btn pri" id="rpHtml">📄 Reporte con fotos</button>'+
     '<button class="btn pri" id="rpXlsx">📊 Excel con fotos</button>'+
+    '<button class="btn pri" id="rpHtml">📄 Reporte PDF</button>'+
     '<button class="btn ghost" id="rpWa">💬 Resumen WhatsApp</button>'+
     '<button class="btn ghost" id="rpBk">💾 Respaldo</button>'+
-    '</div><div class="hint">«Excel con fotos» trae el resumen y cuadre, todos los pedidos y una hoja con cada captura Yape dentro del archivo. «Reporte con fotos» es la versión para imprimir o guardar como PDF.</div></div>';
+    '</div><div class="hint">El Excel trae resumen por punto, cierre de caja con la foto del cierre de lote, todos los pedidos y cada captura Yape. El respaldo sirve para juntar Restaurante y Stand en un solo celular.</div></div>';
   $('#repBody').innerHTML = h;
 }
-$('#repBody').addEventListener('input', e=>{ const k=e.target.dataset.real; if(!k) return; lsSet('pp_real_'+k, e.target.value.replace(',','.')); });
+$('#repBody').addEventListener('input', e=>{
+  const k=e.target.dataset.real; if(k && myPunto()){ lsSet(realKey(k,myPunto()), e.target.value.replace(',','.')); return; }
+  if(e.target.id==='cierreObs' && myPunto()) lsSet('pp_obs_'+myPunto(), e.target.value);
+});
 $('#repBody').addEventListener('change', e=>{ if(e.target.dataset.real) renderReport(); });
-$('#repBody').addEventListener('click', e=>{
+$('#repBody').addEventListener('click', async e=>{
+  const sc = e.target.closest('[data-sc]'); if(sc){ repScope = sc.dataset.sc; renderReport(); return; }
+  const lt = e.target.closest('[data-lote]');
+  if(lt){ const p = await dbGet('photos', lt.dataset.lote); if(p){ $('#sheet').innerHTML='<h2>Cierre de lote POS</h2><img class="bigimg" style="margin-top:10px" src="'+p.data+'"><button class="btn pri block" style="margin-top:12px" data-close>Cerrar</button>'; $('#modal').classList.add('on'); $('#sheet').onclick=ev=>{ if(ev.target.closest('[data-close]')) closeModal(); }; } return; }
+  const rml = e.target.closest('[data-rml]'); if(rml){ lotePend.splice(+rml.dataset.rml,1); renderReport(); return; }
   const id = e.target.closest('button') && e.target.closest('button').id;
+  if(id==='loteCam'){ photoTarget='lote'; $('#fileCam').click(); }
+  if(id==='loteGal'){ photoTarget='lote'; $('#fileGal').click(); }
+  if(id==='cerrarBtn') confirmCierre();
+  if(id==='reopenBtn') requireAdmin('Reabrir la caja permite volver a vender y borra el cierre registrado (las fotos se conservan en el respaldo).', ()=>{ const p=myPunto(); const c=CIERRES[p]; if(c){ lotePend = (c.lote||[]).map(l=>({id:l.id, thumb:l.thumb, full:null})); } delete CIERRES[p]; saveCierres(CIERRES); renderAll(); toast('Caja reabierta'); });
   if(id==='rpHtml') exportHtmlReport();
   if(id==='rpXlsx') exportXlsx();
   if(id==='rpWa') shareSummary();
   if(id==='rpBk') exportBackup();
 });
 
+function confirmCierre(){
+  const p = myPunto(); if(!p){ askPunto(true); return; }
+  const R = computeReport(p);
+  const rp = lsGet(realKey('pos',p),''), ry = lsGet(realKey('yape',p),'');
+  if(rp===''||isNaN(+rp)){ toast('Ingresa el total real del POS (cierre de lote)'); return; }
+  if(ry===''||isNaN(+ry)){ toast('Ingresa el total real recibido en Yape'); return; }
+  if(R.pos.length && !lotePend.length){ toast('Falta la foto del cierre de lote POS', 3500); return; }
+  const dP = r2(+rp-R.posT), dY = r2(+ry-R.yapeT);
+  const obs = ($('#cierreObs')&&$('#cierreObs').value.trim())||'';
+  if((Math.abs(dP)>=0.01||Math.abs(dY)>=0.01) && !obs){ toast('Hay diferencias: explica el motivo en Observaciones', 4000); $('#cierreObs').focus(); return; }
+  $('#sheet').innerHTML = '<h2>Cerrar caja · '+esc(PUNTOS[p])+'</h2>'+
+    '<table class="t" style="margin-top:8px"><tbody><tr><td>POS</td><td class="right">app '+money(R.posT)+'</td><td class="right">real '+money(+rp)+'</td><td class="right diff '+diffCls(dP)+'">'+diffHtml(dP)+'</td></tr>'+
+    '<tr><td>Yape</td><td class="right">app '+money(R.yapeT)+'</td><td class="right">real '+money(+ry)+'</td><td class="right diff '+diffCls(dY)+'">'+diffHtml(dY)+'</td></tr></tbody></table>'+
+    (R.sinFoto.length?'<div class="banner warn" style="margin-top:8px">'+R.sinFoto.length+' Yape sin captura.</div>':'')+
+    '<p class="small">Después de cerrar no se podrán registrar más pedidos en este celular (solo el administrador puede reabrir).</p>'+
+    '<div class="btns"><button class="btn ghost" data-no>Volver</button><button class="btn pri" data-yes>Sí, cerrar caja</button></div>';
+  $('#modal').classList.add('on');
+  $('#sheet').onclick = async ev=>{
+    if(ev.target.closest('[data-no]')) return closeModal();
+    if(!ev.target.closest('[data-yes]')) return;
+    const ts = new Date().toISOString(); const lote = [];
+    for(let i=0;i<lotePend.length;i++){
+      const l = lotePend[i]; const lid = l.id || ('lote-'+p+'-'+Date.now()+'-'+i);
+      if(l.full) await dbPut('photos',{id:lid, data:l.full});
+      lote.push({id:lid, thumb:l.thumb});
+    }
+    CIERRES[p] = {punto:p, ts, cajero:CFG.cajero||'', posApp:R.posT, yapeApp:R.yapeT, posReal:+rp, yapeReal:+ry, nPos:R.pos.length, nYape:R.yape.length, nOk:R.ok.length, obs, lote};
+    saveCierres(CIERRES); lotePend = [];
+    closeModal(); renderAll(); toast('Caja cerrada. Envía el Excel a Diego.', 4000);
+  };
+}
+
 /* ================= EXPORTS ================= */
 let claudeDl = null;
 if(window.claude && typeof window.claude.use==='function'){ window.claude.use('downloads').then(d=>{ claudeDl=d; }).catch(()=>{}); }
 async function saveFile(filename, data, mime){
   const blob = new Blob([data], {type:mime});
-  // 1) descarga de la plataforma (link de Claude) 2) compartir (celular) 3) descarga normal
   if(claudeDl){ try{ await claudeDl.save({filename, data:blob}); return; }catch(e){ toast('Descarga cancelada o no permitida'); return; } }
   try{
     const f = new File([blob], filename, {type:mime});
@@ -779,25 +968,21 @@ async function saveFile(filename, data, mime){
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click();
     setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     toast('Descargando '+filename);
-    return;
-  }catch(e){}
-  if(claudeDl){ try{ await claudeDl.save({filename, data:blob}); return; }catch(e){} }
-  toast('No se pudo guardar el archivo');
+  }catch(e){ toast('No se pudo guardar el archivo'); }
 }
 const stamp = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-const fbase = () => norm(CFG.evento).replace(/\s+/g,'_') + '_' + norm(CFG.marca).replace(/\s+/g,'_') + '_caja' + (CFG.caja||'A') + '_' + stamp();
+function puntosEnDatos(){ const s = new Set(orders.map(puntoDe)); Object.keys(CIERRES).forEach(p=>s.add(p)); return Object.keys(PUNTOS).filter(p=>s.has(p)); }
+const fbase = () => { const ps = puntosEnDatos(); const tag = ps.length===1 ? PUNTOS[ps[0]] : (ps.length?'Restaurante_y_Stand':(PUNTOS[myPunto()]||'')); return norm(CFG.evento).replace(/\s+/g,'_') + '_' + norm(CFG.marca).replace(/\s+/g,'_') + '_' + norm(tag).replace(/\s+/g,'_') + '_' + stamp(); };
 
 function exportCsv(){
   const q = v => { const s = String(v==null?'':v); return /[",\n;]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
-  const rows = [['N° pedido','Caja','Fecha','Hora','Cliente','Producto','Detalle','Cantidad','Precio unit. (S/)','Subtotal (S/)','Total pedido (S/)','Método de pago','N° operación Yape','Captura Yape','Estado','Motivo anulación','Nota']];
+  const rows = [['N° pedido','Punto de venta','Fecha','Hora','Cliente','Producto','Detalle','Cantidad','Precio unit. (S/)','Subtotal (S/)','Total pedido (S/)','Método de pago','N° operación Yape','Captura Yape','Estado','Motivo anulación','Nota','Cajero']];
   orders.slice().sort((a,b)=>a.ts.localeCompare(b.ts)).forEach(o=>{
-    o.items.forEach((i,k)=>rows.push([o.num,o.caja,fdate(o.ts),hhmm(o.ts),o.client,i.name,i.detail||'',i.qty,i.unit.toFixed(2),(i.qty*i.unit).toFixed(2),k===0?o.total.toFixed(2):'',o.pay==='YAPE'?'Yape':'POS',o.op||'',o.pay==='YAPE'?(o.hasPhoto?'Sí':'No'):'',o.status==='anulado'?'Anulado':'Válido',o.anulReason||'',o.note||'']));
+    o.items.forEach((i,k)=>rows.push([o.num,PUNTOS[puntoDe(o)],fdate(o.ts),hhmm(o.ts),o.client,i.name,i.detail||'',i.qty,i.unit.toFixed(2),(i.qty*i.unit).toFixed(2),k===0?o.total.toFixed(2):'',o.pay==='YAPE'?'Yape':'POS',o.op||'',o.pay==='YAPE'?(o.hasPhoto?'Sí':'No'):'',o.status==='anulado'?'Anulado':'Válido',o.anulReason||'',o.note||'',o.cajero||'']));
   });
-  const csv = '﻿' + rows.map(r=>r.map(q).join(',')).join('\r\n');
-  saveFile('Pedidos_'+fbase()+'.csv', csv, 'text/csv;charset=utf-8');
+  saveFile('Pedidos_'+fbase()+'.csv', '﻿' + rows.map(r=>r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
-/* ---------- Excel (.xlsx) con fotos ---------- */
 let xlsxLib = null;
 function loadExcelJS(){
   if(window.ExcelJS) return Promise.resolve(window.ExcelJS);
@@ -815,9 +1000,7 @@ function loadExcelJS(){
   xlsxLib.catch(()=>{ xlsxLib = null; });
   return xlsxLib;
 }
-// precargar la librería para que funcione aunque luego se caiga la señal
 setTimeout(()=>{ loadExcelJS().catch(()=>{}); }, 2500);
-
 function imgSize(dataUrl){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r({w:i.naturalWidth,h:i.naturalHeight}); i.onerror=()=>r({w:3,h:4}); i.src=dataUrl; }); }
 
 async function exportXlsx(){
@@ -826,7 +1009,7 @@ async function exportXlsx(){
   catch(e){ toast('No se pudo cargar Excel (sin señal). Descargo CSV sin fotos.', 4500); exportCsv(); return; }
   toast('Armando Excel con fotos…', 4000);
   try{
-    const R = computeReport();
+    const RA = computeReport('all');
     const photos = {}; (await dbAll('photos')).forEach(p=>photos[p.id]=p.data);
     const FONT = 'Century Gothic', GREEN = 'FF1F4D3A', SAGE = 'FFE7EDDD', YEL = 'FFFFF2CC', WHITE = 'FFFFFFFF';
     const MON = '"S/ "#,##0.00';
@@ -836,119 +1019,135 @@ async function exportXlsx(){
     const head = (row) => { row.eachCell(c=>{ c.font={name:FONT,bold:true,color:{argb:WHITE},size:10}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:GREEN}}; c.alignment={vertical:'middle',horizontal:'center',wrapText:true}; c.border=border; }); row.height = 30; };
     const body = (row) => { row.eachCell({includeEmpty:true}, c=>{ c.font = Object.assign({name:FONT,size:10}, c.font&&c.font.bold?{bold:true}:{}); c.border=border; c.alignment = Object.assign({vertical:'middle',wrapText:true}, c.alignment||{}); }); };
     const sortTs = (a,b)=>a.ts.localeCompare(b.ts);
-    const ws = wb.addWorksheet('Resumen'); // primera hoja; se llena al final
+    const putImg = async (sheet, dataUrl, col, rowNum, maxW, maxH) => {
+      const sz = await imgSize(dataUrl); let h = maxH, w = Math.round(maxH*sz.w/sz.h); if(w>maxW){ w=maxW; h=Math.round(maxW*sz.h/sz.w); }
+      const imgId = wb.addImage({base64:dataUrl, extension:'jpeg'});
+      sheet.addImage(imgId, {tl:{col:col+0.05, row:rowNum-1+0.03}, ext:{width:w, height:h}, editAs:'oneCell'});
+    };
 
-    /* ---- Hoja Pedidos ---- */
+    const ws = wb.addWorksheet('Resumen');
+    const wc = wb.addWorksheet('Cierre de caja');
     const wp = wb.addWorksheet('Pedidos', {views:[{state:'frozen', ySplit:1}]});
+    const wy = wb.addWorksheet('Capturas Yape', {views:[{state:'frozen', ySplit:1}]});
+
+    /* ---- Pedidos ---- (B = Punto de venta) */
     wp.columns = [
-      {header:'N° pedido',key:'num',width:11},{header:'Caja',key:'caja',width:6},{header:'Fecha',key:'f',width:11},{header:'Hora',key:'h',width:11},
-      {header:'Cliente',key:'cli',width:16},{header:'Producto',key:'prod',width:16},{header:'Detalle',key:'det',width:40},{header:'Cant.',key:'q',width:7},
+      {header:'N° pedido',key:'num',width:11},{header:'Punto de venta',key:'pto',width:13},{header:'Fecha',key:'f',width:11},{header:'Hora',key:'h',width:11},
+      {header:'Cliente',key:'cli',width:16},{header:'Producto',key:'prod',width:24},{header:'Detalle',key:'det',width:40},{header:'Cant.',key:'q',width:7},
       {header:'Precio unit.',key:'pu',width:12},{header:'Subtotal',key:'sub',width:12},{header:'Método de pago',key:'pay',width:12},
-      {header:'N° operación Yape',key:'op',width:16},{header:'Captura Yape',key:'cap',width:10},{header:'Estado',key:'est',width:10},{header:'Motivo anulación',key:'mot',width:22},{header:'Nota',key:'nota',width:22}
+      {header:'N° operación Yape',key:'op',width:16},{header:'Captura Yape',key:'cap',width:10},{header:'Estado',key:'est',width:10},{header:'Motivo anulación',key:'mot',width:22},{header:'Nota',key:'nota',width:20},{header:'Cajero',key:'caj',width:14},{header:'Cambios',key:'log',width:30}
     ];
     head(wp.getRow(1));
     orders.slice().sort(sortTs).forEach(o=>{
+      const logTxt = (o.log||[]).map(l=>hhmm(l.ts)+' '+l.a).join(' | ');
       o.items.forEach(i=>{
-        const r = wp.addRow({num:o.num,caja:o.caja,f:fdate(o.ts),h:hhmm(o.ts),cli:o.client||'',prod:i.name,det:i.detail||'',q:i.qty,pu:i.unit,sub:null,pay:o.pay==='YAPE'?'Yape':'POS',op:o.op||'',cap:o.pay==='YAPE'?(o.hasPhoto?'Sí':'No'):'',est:o.status==='anulado'?'Anulado':'Válido',mot:o.anulReason||'',nota:o.note||''});
+        const r = wp.addRow({num:o.num,pto:PUNTOS[puntoDe(o)],f:fdate(o.ts),h:hhmm(o.ts),cli:o.client||'',prod:i.name,det:i.detail||'',q:i.qty,pu:i.unit,sub:null,pay:o.pay==='YAPE'?'Yape':'POS',op:o.op||'',cap:o.pay==='YAPE'?(o.hasPhoto?'Sí':'No'):'',est:o.status==='anulado'?'Anulado':'Válido',mot:o.anulReason||'',nota:o.note||'',caj:o.cajero||'',log:logTxt});
         r.getCell('sub').value = {formula:'H'+r.number+'*I'+r.number, result:r2(i.qty*i.unit)};
         body(r);
         r.getCell('pu').numFmt = MON; r.getCell('sub').numFmt = MON;
-        ['q','caja','h','cap','est','pay'].forEach(k=>r.getCell(k).alignment={horizontal:'center',vertical:'middle'});
+        ['q','pto','h','cap','est','pay'].forEach(k=>r.getCell(k).alignment={horizontal:'center',vertical:'middle'});
         if(o.status==='anulado') r.eachCell(c=>{ c.font={name:FONT,size:10,strike:true,color:{argb:'FF9AA39D'}}; });
-        else if(o.pay==='YAPE') r.getCell('pay').font={name:FONT,size:10,bold:true,color:{argb:'FF6B1F7C'}};
-        else r.getCell('pay').font={name:FONT,size:10,bold:true,color:{argb:'FF1F5FA6'}};
+        else r.getCell('pay').font={name:FONT,size:10,bold:true,color:{argb:o.pay==='YAPE'?'FF6B1F7C':'FF1F5FA6'}};
       });
     });
     const lastP = Math.max(wp.rowCount, 2);
-    wp.autoFilter = {from:'A1', to:'P1'};
+    wp.autoFilter = {from:'A1', to:'R1'};
+    const RNG = c => 'Pedidos!$'+c+'$2:$'+c+'$'+lastP;
+    const sumifs = (sumCol, conds) => 'SUMIFS('+RNG(sumCol)+','+conds.map(([c,v])=>RNG(c)+',"'+String(v).replace(/"/g,'""')+'"').join(',')+')';
 
-    /* ---- Hoja Capturas Yape ---- */
-    const wy = wb.addWorksheet('Capturas Yape', {views:[{state:'frozen', ySplit:1}]});
-    wy.columns = [{header:'N° pedido',key:'num',width:11},{header:'Hora',key:'h',width:11},{header:'Cliente',key:'cli',width:16},{header:'Detalle',key:'det',width:34},{header:'N° operación',key:'op',width:14},{header:'Total',key:'t',width:12},{header:'Captura Yape',key:'img',width:30}];
+    /* ---- Capturas Yape ---- */
+    wy.columns = [{header:'N° pedido',key:'num',width:11},{header:'Punto',key:'pto',width:12},{header:'Hora',key:'h',width:11},{header:'Cliente',key:'cli',width:16},{header:'Detalle',key:'det',width:34},{header:'N° operación',key:'op',width:14},{header:'Total',key:'t',width:12},{header:'Captura Yape',key:'img',width:30}];
     head(wy.getRow(1));
-    const IMG_H = 260;
-    for(const o of R.yape.slice().sort(sortTs)){
-      const r = wy.addRow({num:o.num,h:hhmm(o.ts),cli:o.client||'',det:itemsText(o),op:o.op||'',t:o.total,img:photos[o.id]?'':'SIN CAPTURA'});
+    for(const o of RA.yape.slice().sort(sortTs)){
+      const r = wy.addRow({num:o.num,pto:PUNTOS[puntoDe(o)],h:hhmm(o.ts),cli:o.client||'',det:itemsText(o),op:o.op||'',t:o.total,img:photos[o.id]?'':'SIN CAPTURA'});
       body(r); r.getCell('t').numFmt = MON; r.getCell('t').font={name:FONT,size:11,bold:true};
-      r.getCell('num').alignment = r.getCell('h').alignment = {horizontal:'center',vertical:'middle'};
-      if(photos[o.id]){
-        r.height = IMG_H*0.75 + 10;
-        const sz = await imgSize(photos[o.id]);
-        const h = IMG_H, w = Math.round(IMG_H * sz.w / sz.h);
-        const imgId = wb.addImage({base64: photos[o.id], extension:'jpeg'});
-        wy.addImage(imgId, {tl:{col:6.05, row:r.number-1+0.03}, ext:{width:Math.min(w,205), height: w>205 ? Math.round(205*sz.h/sz.w) : h}, editAs:'oneCell'});
-      } else {
-        r.height = 30;
-        r.getCell('img').font = {name:FONT,size:10,bold:true,color:{argb:'FFB4531A'}};
-        r.getCell('img').fill = {type:'pattern',pattern:'solid',fgColor:{argb:'FFFCEBDD'}};
-        r.getCell('img').alignment = {horizontal:'center',vertical:'middle'};
-      }
+      ['num','pto','h'].forEach(k=>r.getCell(k).alignment={horizontal:'center',vertical:'middle'});
+      if(photos[o.id]){ r.height = 205; await putImg(wy, photos[o.id], 7, r.number, 205, 260); }
+      else { r.height = 30; const c=r.getCell('img'); c.font={name:FONT,size:10,bold:true,color:{argb:'FFB4531A'}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFCEBDD'}}; c.alignment={horizontal:'center',vertical:'middle'}; }
     }
-    if(R.yape.length){
-      const tr = wy.addRow({det:'Total Yape', t:{formula:'SUM(F2:F'+(wy.rowCount)+')', result:R.yapeT}});
-      body(tr); tr.font={name:FONT,bold:true}; tr.getCell('t').numFmt = MON; tr.getCell('t').font={name:FONT,bold:true,size:11};
+    if(RA.yape.length){ const tr = wy.addRow({det:'Total Yape', t:{formula:'SUM(G2:G'+wy.rowCount+')', result:RA.yapeT}}); body(tr); tr.getCell('det').font={name:FONT,bold:true}; tr.getCell('t').numFmt = MON; tr.getCell('t').font={name:FONT,bold:true,size:11}; }
+
+    /* ---- Cierre de caja ---- */
+    wc.columns = [{width:22},{width:16},{width:16},{width:16},{width:34}];
+    wc.mergeCells('A1:E1'); wc.getCell('A1').value = 'Cierre de caja y cierre de lote POS'; wc.getCell('A1').font={name:FONT,size:15,bold:true,color:{argb:GREEN}};
+    for(const p of Object.keys(PUNTOS)){
+      const c = CIERRES[p]; const Rp = computeReport(p);
+      if(!c && !Rp.ok.length) continue;
+      wc.addRow([]);
+      const tt = wc.addRow([PUNTOS[p]+(c?' · cerrada '+fdate(c.ts)+' '+hhmm(c.ts):' · CAJA SIN CERRAR')]); wc.mergeCells('A'+tt.number+':E'+tt.number);
+      tt.getCell(1).font={name:FONT,size:12,bold:true,color:{argb:WHITE}}; tt.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:c?GREEN:'FFB4531A'}}; tt.height=24;
+      if(c && c.cajero){ const cj = wc.addRow(['Cajero', c.cajero]); body(cj); }
+      const hh = wc.addRow(['Medio','Según app','Real','Diferencia','']); head(hh);
+      const realPos = c ? c.posReal : (lsGet(realKey('pos',p),'')===''?null:+lsGet(realKey('pos',p),''));
+      const realY = c ? c.yapeReal : (lsGet(realKey('yape',p),'')===''?null:+lsGet(realKey('yape',p),''));
+      const mk = (label, appF, appV, real) => { const x = wc.addRow([label, {formula:appF, result:appV}, real, null, '']); x.getCell(4).value = {formula:'IF(C'+x.number+'="","",C'+x.number+'-B'+x.number+')'}; body(x); [2,3,4].forEach(k=>x.getCell(k).numFmt=MON); x.getCell(3).fill={type:'pattern',pattern:'solid',fgColor:{argb:YEL}}; return x; };
+      const a1 = mk('POS (cierre de lote)', sumifs('J',[['B',PUNTOS[p]],['K','POS'],['N','Válido']]), Rp.posT, realPos);
+      const a2 = mk('Yape', sumifs('J',[['B',PUNTOS[p]],['K','Yape'],['N','Válido']]), Rp.yapeT, realY);
+      const at = wc.addRow(['Total', {formula:'B'+a1.number+'+B'+a2.number}, {formula:'IF(OR(C'+a1.number+'="",C'+a2.number+'=""),"",C'+a1.number+'+C'+a2.number+')'}, {formula:'IF(C'+(a2.number+1)+'="","",C'+(a2.number+1)+'-B'+(a2.number+1)+')'}, '']);
+      body(at); at.eachCell(x=>{ x.font={name:FONT,bold:true}; }); [2,3,4].forEach(k=>at.getCell(k).numFmt=MON);
+      wc.addConditionalFormatting({ref:'D'+a1.number+':D'+at.number, rules:[
+        {type:'expression', formulae:['AND(D'+a1.number+'<>"",ABS(D'+a1.number+')>=0.01)'], style:{font:{color:{argb:'FFB3261E'},bold:true}}},
+        {type:'expression', formulae:['AND(D'+a1.number+'<>"",ABS(D'+a1.number+')<0.01)'], style:{font:{color:{argb:'FF2E7D4F'},bold:true}}}]});
+      if(c && c.obs){ const ob = wc.addRow(['Observaciones', c.obs]); wc.mergeCells('B'+ob.number+':E'+ob.number); body(ob); ob.height = 32; }
+      if(c && c.lote && c.lote.length){
+        const lh = wc.addRow(['Foto del cierre de lote POS']); lh.getCell(1).font={name:FONT,bold:true};
+        let col = 0; const lr = wc.addRow(['','','','','']); lr.height = 230;
+        for(const l of c.lote){ if(photos[l.id]){ await putImg(wc, photos[l.id], col, lr.number, 230, 300); col += 2; } }
+      } else if(c){ const nl = wc.addRow(['Sin foto del cierre de lote']); nl.getCell(1).font={name:FONT,bold:true,color:{argb:'FFB4531A'}}; }
     }
 
-    /* ---- Hoja Resumen (primera) ---- */
-    ws.columns = [{width:28},{width:16},{width:16},{width:16}];
-    ws.mergeCells('A1:D1'); ws.getCell('A1').value = 'Reporte de ventas · '+CFG.evento;
+    /* ---- Resumen ---- */
+    ws.columns = [{width:30},{width:16},{width:16},{width:16},{width:16}];
+    ws.mergeCells('A1:E1'); ws.getCell('A1').value = 'Reporte de ventas · '+CFG.evento;
     ws.getCell('A1').font = {name:FONT,size:16,bold:true,color:{argb:GREEN}};
-    ws.mergeCells('A2:D2'); const now = new Date().toISOString();
-    ws.getCell('A2').value = (CFG.marca||'')+' · Caja '+(CFG.caja||'A')+(CFG.cajero?' · Responsable: '+CFG.cajero:'')+' · Generado '+fdate(now)+' '+hhmm(now);
+    ws.mergeCells('A2:E2'); const now = new Date().toISOString();
+    ws.getCell('A2').value = (CFG.marca||'')+' · Puntos: '+puntosEnDatos().map(p=>PUNTOS[p]).join(' y ')+' · Generado '+fdate(now)+' '+hhmm(now);
     ws.getCell('A2').font = {name:FONT,size:10,color:{argb:'FF66756C'}};
-    const P = "Pedidos!";
-    let r = ws.addRow([]); r = ws.addRow(['Medio de pago','Pedidos','Según app','']); head(r); r.getCell(4).value='';
-    const posRow = ws.addRow(['POS', R.pos.length, {formula:'SUMIFS('+P+'$J$2:$J$'+lastP+','+P+'$K$2:$K$'+lastP+',"POS",'+P+'$N$2:$N$'+lastP+',"Válido")', result:R.posT}]);
-    const yapRow = ws.addRow(['Yape', R.yape.length, {formula:'SUMIFS('+P+'$J$2:$J$'+lastP+','+P+'$K$2:$K$'+lastP+',"Yape",'+P+'$N$2:$N$'+lastP+',"Válido")', result:R.yapeT}]);
-    const totRow = ws.addRow(['Total vendido', R.ok.length, {formula:'C'+posRow.number+'+C'+yapRow.number, result:R.tot}]);
-    [posRow,yapRow,totRow].forEach(x=>{ body(x); x.getCell(3).numFmt = MON; x.getCell(2).alignment={horizontal:'center',vertical:'middle'}; });
-    totRow.eachCell(c=>{ c.font={name:FONT,bold:true,color:{argb:WHITE}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:GREEN}}; });
-    if(R.anul.length){ const an = ws.addRow(['Anulados (no suman)', R.anul.length, R.anul.reduce((a,o)=>a+o.total,0)]); body(an); an.getCell(3).numFmt = MON; an.font={name:FONT,color:{argb:'FFB3261E'}}; }
-    if(R.sinFoto.length){ const sf = ws.addRow(['Yape sin captura', R.sinFoto.length, R.sinFoto.reduce((a,o)=>a+o.total,0)]); body(sf); sf.getCell(3).numFmt = MON; sf.eachCell(c=>{ c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFCEBDD'}}; c.font={name:FONT,size:10,color:{argb:'FFB4531A'},bold:true}; }); }
-
     ws.addRow([]);
-    const ch = ws.addRow(['Cuadre de caja','Según app','Real (ingresar)','Diferencia']); head(ch);
-    const rp = lsGet('pp_real_pos',''), ry = lsGet('pp_real_yape','');
-    const cq = (label, appRow, real) => {
-      const x = ws.addRow([label, {formula:'C'+appRow.number, result:+appRow.getCell(3).value.result}, real===''?null:+real, null]);
-      x.getCell(4).value = {formula:'IF(C'+x.number+'="","",C'+x.number+'-B'+x.number+')'};
-      body(x); [2,3,4].forEach(k=>x.getCell(k).numFmt = MON);
-      x.getCell(3).fill = {type:'pattern',pattern:'solid',fgColor:{argb:YEL}};
-      return x;
-    };
-    const c1 = cq('POS', posRow, rp), c2 = cq('Yape', yapRow, ry);
-    const ct = ws.addRow(['Total', {formula:'B'+c1.number+'+B'+c2.number}, {formula:'IF(OR(C'+c1.number+'="",C'+c2.number+'=""),"",C'+c1.number+'+C'+c2.number+')'}, {formula:'IF(C'+(c2.number+1)+'="","",C'+(c2.number+1)+'-B'+(c2.number+1)+')'}]);
-    body(ct); ct.eachCell(c=>{ c.font={name:FONT,bold:true}; }); [2,3,4].forEach(k=>ct.getCell(k).numFmt = MON);
-    ws.addConditionalFormatting({ref:'D'+c1.number+':D'+ct.number, rules:[
-      {type:'expression', formulae:['AND(D'+c1.number+'<>"",ABS(D'+c1.number+')>=0.01)'], style:{font:{color:{argb:'FFB3261E'},bold:true}}},
-      {type:'expression', formulae:['AND(D'+c1.number+'<>"",ABS(D'+c1.number+')<0.01)'], style:{font:{color:{argb:'FF2E7D4F'},bold:true}}}
-    ]});
-
+    const vh = ws.addRow(['Ventas por punto','Pedidos','POS','Yape','Total']); head(vh);
+    const firstPt = ws.rowCount+1;
+    Object.keys(PUNTOS).forEach(p=>{
+      const Rp = computeReport(p);
+      const x = ws.addRow([PUNTOS[p], Rp.ok.length,
+        {formula:sumifs('J',[['B',PUNTOS[p]],['K','POS'],['N','Válido']]), result:Rp.posT},
+        {formula:sumifs('J',[['B',PUNTOS[p]],['K','Yape'],['N','Válido']]), result:Rp.yapeT}, null]);
+      x.getCell(5).value = {formula:'C'+x.number+'+D'+x.number, result:Rp.tot};
+      body(x); [3,4,5].forEach(k=>x.getCell(k).numFmt=MON); x.getCell(2).alignment={horizontal:'center',vertical:'middle'}; x.getCell(5).font={name:FONT,bold:true};
+    });
+    const lastPt = ws.rowCount;
+    const tv = ws.addRow(['Total vendido', {formula:'SUM(B'+firstPt+':B'+lastPt+')'}, {formula:'SUM(C'+firstPt+':C'+lastPt+')'}, {formula:'SUM(D'+firstPt+':D'+lastPt+')'}, {formula:'SUM(E'+firstPt+':E'+lastPt+')'}]);
+    body(tv); tv.eachCell(c=>{ c.font={name:FONT,bold:true,color:{argb:WHITE}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:GREEN}}; }); [3,4,5].forEach(k=>tv.getCell(k).numFmt=MON); tv.getCell(2).alignment={horizontal:'center',vertical:'middle'};
+    if(RA.anul.length){ const an = ws.addRow(['Anulados (no suman)', RA.anul.length, '', '', RA.anul.reduce((a,o)=>a+o.total,0)]); body(an); an.getCell(5).numFmt = MON; an.eachCell(c=>{ c.font={name:FONT,size:10,color:{argb:'FFB3261E'}}; }); }
+    if(RA.sinFoto.length){ const sf = ws.addRow(['Yape sin captura', RA.sinFoto.length, '', RA.sinFoto.reduce((a,o)=>a+o.total,0), '']); body(sf); sf.getCell(4).numFmt = MON; sf.eachCell(c=>{ c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFCEBDD'}}; c.font={name:FONT,size:10,color:{argb:'FFB4531A'},bold:true}; }); }
     ws.addRow([]);
-    const ph = ws.addRow(['Vendido por producto','Cantidad','Importe','']); head(ph); ph.getCell(4).value='';
+    const st = ws.addRow(['Estado de caja','Cierre','Cajero','Diferencia total','']); head(st); st.getCell(5).value='';
+    Object.keys(PUNTOS).forEach(p=>{ const c=CIERRES[p]; const Rp=computeReport(p); if(!c && !Rp.ok.length) return;
+      const x = ws.addRow([PUNTOS[p], c?('Cerrada '+hhmm(c.ts)):'Sin cerrar', c?(c.cajero||''):'', c?r2(c.posReal+c.yapeReal-Rp.tot):'' ]);
+      body(x); x.getCell(4).numFmt = MON; x.getCell(2).font={name:FONT,size:10,bold:true,color:{argb:c?'FF2E7D4F':'FFB4531A'}};
+      if(c) x.getCell(4).font={name:FONT,size:10,bold:true,color:{argb:Math.abs(r2(c.posReal+c.yapeReal-Rp.tot))<0.01?'FF2E7D4F':'FFB3261E'}};
+    });
+    ws.addRow([]);
+    const ph = ws.addRow(['Vendido por producto','Restaurante','Stand','Cantidad total','Importe total']); head(ph);
     const firstProd = ws.rowCount + 1;
-    Object.keys(R.prods).forEach(k=>{
-      if(!R.prods[k].qty) return;
-      const crit = '"'+k.replace(/"/g,'""')+'"';
+    Object.keys(RA.prods).forEach(k=>{
+      if(!RA.prods[k].qty) return;
+      const qR = computeReport('R').prods[k], qS = computeReport('S').prods[k];
       const x = ws.addRow([k,
-        {formula:'SUMIFS('+P+'$H$2:$H$'+lastP+','+P+'$F$2:$F$'+lastP+','+crit+','+P+'$N$2:$N$'+lastP+',"Válido")', result:R.prods[k].qty},
-        {formula:'SUMIFS('+P+'$J$2:$J$'+lastP+','+P+'$F$2:$F$'+lastP+','+crit+','+P+'$N$2:$N$'+lastP+',"Válido")', result:R.prods[k].amt}]);
-      body(x); x.getCell(3).numFmt = MON; x.getCell(2).alignment={horizontal:'center',vertical:'middle'};
+        {formula:sumifs('H',[['F',k],['B','Restaurante'],['N','Válido']]), result:qR?qR.qty:0},
+        {formula:sumifs('H',[['F',k],['B','Stand'],['N','Válido']]), result:qS?qS.qty:0},
+        {formula:sumifs('H',[['F',k],['N','Válido']]), result:RA.prods[k].qty},
+        {formula:sumifs('J',[['F',k],['N','Válido']]), result:RA.prods[k].amt}]);
+      body(x); x.getCell(5).numFmt = MON; [2,3,4].forEach(c=>x.getCell(c).alignment={horizontal:'center',vertical:'middle'});
     });
     const lastProd = ws.rowCount;
     if(lastProd >= firstProd){
-      const pt = ws.addRow(['Total', {formula:'SUM(B'+firstProd+':B'+lastProd+')'}, {formula:'SUM(C'+firstProd+':C'+lastProd+')'}]);
-      body(pt); pt.eachCell(c=>{ c.font={name:FONT,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:SAGE}}; }); pt.getCell(3).numFmt = MON; pt.getCell(2).alignment={horizontal:'center',vertical:'middle'};
+      const pt = ws.addRow(['Total', {formula:'SUM(B'+firstProd+':B'+lastProd+')'}, {formula:'SUM(C'+firstProd+':C'+lastProd+')'}, {formula:'SUM(D'+firstProd+':D'+lastProd+')'}, {formula:'SUM(E'+firstProd+':E'+lastProd+')'}]);
+      body(pt); pt.eachCell(c=>{ c.font={name:FONT,bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:SAGE}}; }); pt.getCell(5).numFmt = MON; [2,3,4].forEach(c=>pt.getCell(c).alignment={horizontal:'center',vertical:'middle'});
     }
-    const tk = Object.keys(R.tops).sort((a,b)=>R.tops[b]-R.tops[a]);
-    if(tk.length){
-      ws.addRow([]);
-      const th = ws.addRow(['Opciones elegidas en pokes','Veces','','']); head(th); th.getCell(3).value=''; th.getCell(4).value='';
-      tk.forEach(k=>{ const x = ws.addRow([k, R.tops[k]]); body(x); x.getCell(2).alignment={horizontal:'center',vertical:'middle'}; });
-    }
+    const tk = Object.keys(RA.tops).sort((a,b)=>RA.tops[b]-RA.tops[a]);
+    if(tk.length){ ws.addRow([]); const th = ws.addRow(['Opciones elegidas en pokes','Veces']); head(th); tk.forEach(k=>{ const x = ws.addRow([k, RA.tops[k]]); body(x); x.getCell(2).alignment={horizontal:'center',vertical:'middle'}; }); }
     ws.addRow([]);
-    const sg = ws.addRow(['Entregado por: '+(CFG.cajero||'________________'), '', 'Revisado por: Diego']);
-    sg.font = {name:FONT,size:10};
+    ws.addRow(['Entregado por: '+(Object.values(CIERRES).map(c=>c.cajero).filter(Boolean).join(', ')||CFG.cajero||'________________'), '', 'Revisado por: Diego']).font = {name:FONT,size:10};
 
     const buf = await wb.xlsx.writeBuffer();
     await saveFile('Reporte_'+fbase()+'.xlsx', buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -959,16 +1158,18 @@ async function exportXlsx(){
 }
 
 function summaryText(){
-  const R = computeReport();
-  let t = '*'+CFG.evento+' · '+CFG.marca+'* (Caja '+(CFG.caja||'A')+')\n'+fdate(new Date().toISOString())+' · corte '+hhmm(new Date().toISOString())+'\n\n';
-  t += '*Total vendido: '+money(R.tot)+'* ('+R.ok.length+' pedidos)\n';
-  t += '• POS: '+money(R.posT)+' ('+R.pos.length+' pedidos)\n';
-  t += '• Yape: '+money(R.yapeT)+' ('+R.yape.length+' pedidos, '+(R.yape.length-R.sinFoto.length)+' con captura)\n';
-  if(R.anul.length) t += '• Anulados: '+R.anul.length+' (no suman)\n';
-  const rp = lsGet('pp_real_pos',''), ry = lsGet('pp_real_yape','');
-  if(rp!==''||ry!==''){ t += '\n*Cuadre*\n'; if(rp!=='') t+='• POS real '+money(+rp)+' → dif. '+money(r2(+rp-R.posT))+'\n'; if(ry!=='') t+='• Yape real '+money(+ry)+' → dif. '+money(r2(+ry-R.yapeT))+'\n'; }
+  const RA = computeReport('all');
+  let t = '*'+CFG.evento+' · '+CFG.marca+'*\n'+fdate(new Date().toISOString())+' · corte '+hhmm(new Date().toISOString())+'\n\n';
+  t += '*Total vendido: '+money(RA.tot)+'* ('+RA.ok.length+' pedidos)\n• POS: '+money(RA.posT)+'\n• Yape: '+money(RA.yapeT)+'\n';
+  Object.keys(PUNTOS).forEach(p=>{
+    const R = computeReport(p), c = CIERRES[p]; if(!R.ok.length && !c) return;
+    t += '\n*'+PUNTOS[p]+'*: '+money(R.tot)+' ('+R.ok.length+' pedidos)\n• POS: '+money(R.posT)+' ('+R.pos.length+')\n• Yape: '+money(R.yapeT)+' ('+R.yape.length+', '+(R.yape.length-R.sinFoto.length)+' con captura)\n';
+    if(R.anul.length) t += '• Anulados: '+R.anul.length+' (no suman)\n';
+    if(c){ t += '• Caja cerrada '+hhmm(c.ts)+(c.cajero?' por '+c.cajero:'')+'\n  POS lote '+money(c.posReal)+' → dif. '+money(r2(c.posReal-R.posT))+'\n  Yape real '+money(c.yapeReal)+' → dif. '+money(r2(c.yapeReal-R.yapeT))+'\n'; if(c.obs) t += '  Obs.: '+c.obs+'\n'; }
+    else t += '• Caja sin cerrar\n';
+  });
   t += '\n*Por producto*\n';
-  Object.keys(R.prods).forEach(k=>{ const p=R.prods[k]; if(p.qty) t+='• '+k+': '+p.qty+' → '+money(p.amt)+'\n'; });
+  Object.keys(RA.prods).forEach(k=>{ const p=RA.prods[k]; if(p.qty) t+='• '+k+': '+p.qty+' → '+money(p.amt)+'\n'; });
   return t;
 }
 async function shareSummary(){
@@ -981,51 +1182,55 @@ async function shareSummary(){
 
 async function exportHtmlReport(){
   toast('Armando reporte…');
-  const R = computeReport();
+  const RA = computeReport('all');
   const photos = {}; (await dbAll('photos')).forEach(p=>photos[p.id]=p.data);
-  const rp = lsGet('pp_real_pos',''), ry = lsGet('pp_real_yape','');
-  const dr = (real, sys) => real==='' ? '—' : money(r2(+real - sys));
   const now = new Date().toISOString();
   let h = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reporte '+esc(CFG.evento)+' · '+esc(CFG.marca)+'</title><style>'+
-  'body{font-family:"Century Gothic","Avenir Next","Segoe UI",sans-serif;color:#1B2620;max-width:900px;margin:0 auto;padding:20px;font-size:14px}h1{color:#1F4D3A;margin:0;font-size:22px}h2{color:#1F4D3A;font-size:15px;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid #1F4D3A;padding-bottom:4px;margin-top:26px}'+
-  '.muted{color:#66756C}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.k div{border:1px solid #D9E0D4;border-radius:10px;padding:10px}.k b{display:block;font-size:20px;margin-top:2px}'+
-  'table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-size:11px;text-transform:uppercase;color:#66756C;border-bottom:1px solid #D9E0D4;padding:6px 4px}td{padding:6px 4px;border-bottom:1px solid #EEF1EA;vertical-align:top}.r{text-align:right}tr.t td{font-weight:700;border-top:2px solid #1F4D3A}'+
+  'body{font-family:"Century Gothic","Avenir Next","Segoe UI",sans-serif;color:#1B2620;max-width:900px;margin:0 auto;padding:20px;font-size:14px}h1{color:#1F4D3A;margin:0;font-size:22px}h2{color:#1F4D3A;font-size:15px;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid #1F4D3A;padding-bottom:4px;margin-top:26px}h3{font-size:14px;margin:16px 0 6px}'+
+  '.muted{color:#66756C}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-size:11px;text-transform:uppercase;color:#66756C;border-bottom:1px solid #D9E0D4;padding:6px 4px}td{padding:6px 4px;border-bottom:1px solid #EEF1EA;vertical-align:top}.r{text-align:right}tr.t td{font-weight:700;border-top:2px solid #1F4D3A}'+
   '.y{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.y figure{margin:0;border:1px solid #D9E0D4;border-radius:10px;padding:8px;break-inside:avoid;page-break-inside:avoid}.y img{width:100%;border-radius:6px;display:block}.y .n{background:#FCEBDD;color:#B4531A;font-weight:700;text-align:center;padding:40px 6px;border-radius:6px}'+
-  '.warn{background:#FCEBDD;color:#B4531A;padding:8px 10px;border-radius:8px;margin-top:10px}.sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px}.sig div{border-top:1px solid #1B2620;padding-top:6px;text-align:center}'+
-  '@media print{body{padding:0}.y{grid-template-columns:repeat(3,1fr)}h2{break-after:avoid}}</style></head><body>';
-  h += '<h1>Reporte de ventas · '+esc(CFG.evento)+'</h1><div class="muted">'+esc(CFG.marca)+' · Caja '+esc(CFG.caja||'A')+(CFG.cajero?' · Responsable: '+esc(CFG.cajero):'')+' · Generado '+fdate(now)+' '+hhmm(now)+'</div>';
-  h += '<div class="k"><div>Total vendido<b>'+money(R.tot)+'</b><span class="muted">'+R.ok.length+' pedidos</span></div><div>POS<b style="color:#1F5FA6">'+money(R.posT)+'</b><span class="muted">'+R.pos.length+' pedidos</span></div><div>Yape<b style="color:#6B1F7C">'+money(R.yapeT)+'</b><span class="muted">'+R.yape.length+' pedidos · '+(R.yape.length-R.sinFoto.length)+' con captura</span></div></div>';
-  if(R.sinFoto.length) h += '<div class="warn">'+R.sinFoto.length+' pedido(s) Yape sin captura: '+R.sinFoto.map(o=>esc(o.num)+' ('+money(o.total)+')').join(', ')+'</div>';
-  h += '<h2>Cuadre de caja</h2><table><tr><th>Medio</th><th class="r">Según app</th><th class="r">Real</th><th class="r">Diferencia</th></tr>'+
-    '<tr><td>POS</td><td class="r">'+money(R.posT)+'</td><td class="r">'+(rp===''?'—':money(+rp))+'</td><td class="r">'+dr(rp,R.posT)+'</td></tr>'+
-    '<tr><td>Yape</td><td class="r">'+money(R.yapeT)+'</td><td class="r">'+(ry===''?'—':money(+ry))+'</td><td class="r">'+dr(ry,R.yapeT)+'</td></tr>'+
-    '<tr class="t"><td>Total</td><td class="r">'+money(R.tot)+'</td><td class="r">'+((rp===''&&ry==='')?'—':money(r2((+rp||0)+(+ry||0))))+'</td><td class="r">'+((rp===''&&ry==='')?'—':money(r2((+rp||0)+(+ry||0)-R.tot)))+'</td></tr></table>';
-  h += '<h2>Vendido por producto</h2><table><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Importe</th></tr>';
-  let tq=0,ta=0; Object.keys(R.prods).forEach(k=>{ const p=R.prods[k]; if(!p.qty) return; tq+=p.qty; ta+=p.amt; h+='<tr><td>'+esc(k)+'</td><td class="r">'+p.qty+'</td><td class="r">'+money(p.amt)+'</td></tr>'; });
-  h += '<tr class="t"><td>Total</td><td class="r">'+tq+'</td><td class="r">'+money(ta)+'</td></tr></table>';
-  const tk = Object.keys(R.tops).sort((a,b)=>R.tops[b]-R.tops[a]);
-  if(tk.length) h += '<h2>Opciones elegidas en pokes</h2><table>'+tk.map(k=>'<tr><td>'+esc(k)+'</td><td class="r">'+R.tops[k]+'</td></tr>').join('')+'</table>';
-  const rowsOf = list => list.slice().sort((a,b)=>a.ts.localeCompare(b.ts)).map(o=>'<tr><td>'+esc(o.num)+'</td><td>'+hhmm(o.ts)+'</td><td>'+esc(o.client||'')+'</td><td>'+esc(itemsText(o))+'</td>'+(o.pay==='YAPE'?'<td>'+esc(o.op||'')+'</td>':'')+'<td class="r">'+money(o.total)+'</td></tr>').join('');
-  h += '<h2>Pedidos Yape ('+R.yape.length+')</h2>';
-  if(R.yape.length){
-    h += '<table><tr><th>N°</th><th>Hora</th><th>Cliente</th><th>Detalle</th><th>Op.</th><th class="r">Total</th></tr>'+rowsOf(R.yape)+'<tr class="t"><td colspan="5">Total Yape</td><td class="r">'+money(R.yapeT)+'</td></tr></table>';
-    h += '<h2>Capturas Yape</h2><div class="y">'+R.yape.slice().sort((a,b)=>a.ts.localeCompare(b.ts)).map(o=>'<figure>'+(photos[o.id]?'<img src="'+photos[o.id]+'">':'<div class="n">SIN CAPTURA</div>')+'<div style="margin-top:6px"><b>'+esc(o.num)+'</b> · '+hhmm(o.ts)+' · <b>'+money(o.total)+'</b>'+(o.op?'<br><span class="muted">Op. '+esc(o.op)+'</span>':'')+'</div></figure>').join('')+'</div>';
+  '.warn{background:#FCEBDD;color:#B4531A;padding:8px 10px;border-radius:8px;margin-top:10px}.ok{color:#2E7D4F;font-weight:700}.bad{color:#B3261E;font-weight:700}.sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px}.sig div{border-top:1px solid #1B2620;padding-top:6px;text-align:center}'+
+  '@media print{body{padding:0}h2{break-after:avoid}}</style></head><body>';
+  h += '<h1>Reporte de ventas · '+esc(CFG.evento)+'</h1><div class="muted">'+esc(CFG.marca)+' · Generado '+fdate(now)+' '+hhmm(now)+'</div>';
+  h += '<h2>Ventas por punto</h2><table><tr><th>Punto</th><th class="r">Pedidos</th><th class="r">POS</th><th class="r">Yape</th><th class="r">Total</th></tr>';
+  const BP = byPunto(); BP.forEach(b=>{ h+='<tr><td>'+esc(b.name)+'</td><td class="r">'+b.n+'</td><td class="r">'+money(b.pos)+'</td><td class="r">'+money(b.yape)+'</td><td class="r"><b>'+money(b.tot)+'</b></td></tr>'; });
+  h += '<tr class="t"><td>Total</td><td class="r">'+RA.ok.length+'</td><td class="r">'+money(RA.posT)+'</td><td class="r">'+money(RA.yapeT)+'</td><td class="r">'+money(RA.tot)+'</td></tr></table>';
+  if(RA.sinFoto.length) h += '<div class="warn">'+RA.sinFoto.length+' pedido(s) Yape sin captura: '+RA.sinFoto.map(o=>esc(o.num)+' ('+money(o.total)+')').join(', ')+'</div>';
+  h += '<h2>Cierre de caja</h2>';
+  Object.keys(PUNTOS).forEach(p=>{
+    const c = CIERRES[p], R = computeReport(p); if(!c && !R.ok.length) return;
+    h += '<h3>'+esc(PUNTOS[p])+(c?' · cerrada '+fdate(c.ts)+' '+hhmm(c.ts)+(c.cajero?' · '+esc(c.cajero):''):' · <span class="bad">sin cerrar</span>')+'</h3>';
+    if(c){
+      const dP=r2(c.posReal-R.posT), dY=r2(c.yapeReal-R.yapeT);
+      h += '<table><tr><th>Medio</th><th class="r">Según app</th><th class="r">Real</th><th class="r">Diferencia</th></tr><tr><td>POS (lote)</td><td class="r">'+money(R.posT)+'</td><td class="r">'+money(c.posReal)+'</td><td class="r '+diffCls(dP)+'">'+diffHtml(dP)+'</td></tr><tr><td>Yape</td><td class="r">'+money(R.yapeT)+'</td><td class="r">'+money(c.yapeReal)+'</td><td class="r '+diffCls(dY)+'">'+diffHtml(dY)+'</td></tr></table>';
+      if(c.obs) h += '<p><b>Observaciones:</b> '+esc(c.obs)+'</p>';
+      if(c.lote && c.lote.length) h += '<div class="y" style="margin-top:8px">'+c.lote.map(l=>photos[l.id]?'<figure><img src="'+photos[l.id]+'"><div>Cierre de lote POS</div></figure>':'').join('')+'</div>';
+    }
+  });
+  h += '<h2>Vendido por producto</h2><table><tr><th>Producto</th><th class="r">Restaurante</th><th class="r">Stand</th><th class="r">Cant.</th><th class="r">Importe</th></tr>';
+  const PR = computeReport('R').prods, PS = computeReport('S').prods;
+  Object.keys(RA.prods).forEach(k=>{ const p=RA.prods[k]; if(!p.qty) return; h+='<tr><td>'+esc(k)+'</td><td class="r">'+((PR[k]&&PR[k].qty)||0)+'</td><td class="r">'+((PS[k]&&PS[k].qty)||0)+'</td><td class="r">'+p.qty+'</td><td class="r">'+money(p.amt)+'</td></tr>'; });
+  h += '<tr class="t"><td>Total</td><td></td><td></td><td class="r">'+Object.values(RA.prods).reduce((a,p)=>a+p.qty,0)+'</td><td class="r">'+money(RA.tot)+'</td></tr></table>';
+  const rowsOf = list => list.slice().sort((a,b)=>a.ts.localeCompare(b.ts)).map(o=>'<tr><td>'+esc(o.num)+'</td><td>'+esc(PUNTOS[puntoDe(o)])+'</td><td>'+hhmm(o.ts)+'</td><td>'+esc(itemsText(o))+'</td>'+(o.pay==='YAPE'?'<td>'+esc(o.op||'')+'</td>':'')+'<td class="r">'+money(o.total)+'</td></tr>').join('');
+  h += '<h2>Pedidos Yape ('+RA.yape.length+')</h2>';
+  if(RA.yape.length){
+    h += '<table><tr><th>N°</th><th>Punto</th><th>Hora</th><th>Detalle</th><th>Op.</th><th class="r">Total</th></tr>'+rowsOf(RA.yape)+'<tr class="t"><td colspan="5">Total Yape</td><td class="r">'+money(RA.yapeT)+'</td></tr></table>';
+    h += '<h2>Capturas Yape</h2><div class="y">'+RA.yape.slice().sort((a,b)=>a.ts.localeCompare(b.ts)).map(o=>'<figure>'+(photos[o.id]?'<img src="'+photos[o.id]+'">':'<div class="n">SIN CAPTURA</div>')+'<div style="margin-top:6px"><b>'+esc(o.num)+'</b> · '+esc(PUNTOS[puntoDe(o)])+' · '+hhmm(o.ts)+' · <b>'+money(o.total)+'</b>'+(o.op?'<br><span class="muted">Op. '+esc(o.op)+'</span>':'')+'</div></figure>').join('')+'</div>';
   } else h += '<p class="muted">Sin pedidos Yape.</p>';
-  h += '<h2>Pedidos POS ('+R.pos.length+')</h2>';
-  h += R.pos.length ? '<table><tr><th>N°</th><th>Hora</th><th>Cliente</th><th>Detalle</th><th class="r">Total</th></tr>'+rowsOf(R.pos)+'<tr class="t"><td colspan="4">Total POS</td><td class="r">'+money(R.posT)+'</td></tr></table>' : '<p class="muted">Sin pedidos POS.</p>';
-  if(R.anul.length) h += '<h2>Anulados ('+R.anul.length+') — no suman</h2><table><tr><th>N°</th><th>Hora</th><th>Detalle</th><th>Método</th><th>Motivo</th><th class="r">Monto</th></tr>'+R.anul.map(o=>'<tr><td>'+esc(o.num)+'</td><td>'+hhmm(o.ts)+'</td><td>'+esc(itemsText(o))+'</td><td>'+(o.pay==='YAPE'?'Yape':'POS')+'</td><td>'+esc(o.anulReason||'')+'</td><td class="r">'+money(o.total)+'</td></tr>').join('')+'</table>';
-  h += '<div class="sig"><div>Entregado por'+(CFG.cajero?'<br><span class="muted">'+esc(CFG.cajero)+'</span>':'')+'</div><div>Revisado por<br><span class="muted">Diego</span></div></div>';
-  h += '</body></html>';
+  h += '<h2>Pedidos POS ('+RA.pos.length+')</h2>';
+  h += RA.pos.length ? '<table><tr><th>N°</th><th>Punto</th><th>Hora</th><th>Detalle</th><th class="r">Total</th></tr>'+rowsOf(RA.pos)+'<tr class="t"><td colspan="4">Total POS</td><td class="r">'+money(RA.posT)+'</td></tr></table>' : '<p class="muted">Sin pedidos POS.</p>';
+  if(RA.anul.length) h += '<h2>Anulados ('+RA.anul.length+') — no suman</h2><table><tr><th>N°</th><th>Hora</th><th>Detalle</th><th>Método</th><th>Motivo</th><th class="r">Monto</th></tr>'+RA.anul.map(o=>'<tr><td>'+esc(o.num)+'</td><td>'+hhmm(o.ts)+'</td><td>'+esc(itemsText(o))+'</td><td>'+(o.pay==='YAPE'?'Yape':'POS')+'</td><td>'+esc(o.anulReason||'')+'</td><td class="r">'+money(o.total)+'</td></tr>').join('')+'</table>';
+  h += '<div class="sig"><div>Entregado por<br><span class="muted">'+esc(Object.values(CIERRES).map(c=>c.cajero).filter(Boolean).join(', ')||CFG.cajero||'')+'</span></div><div>Revisado por<br><span class="muted">Diego</span></div></div></body></html>';
   saveFile('Reporte_'+fbase()+'.html', h, 'text/html;charset=utf-8');
 }
 
 async function exportBackup(){
   const photos = await dbAll('photos');
-  const data = {app:'pedidos-paddle-nikkei', v:1, exported:new Date().toISOString(), caja:CFG.caja, evento:CFG.evento, orders:orders, photos:photos};
+  const data = {app:'pedidos-paddle-nikkei', v:2, exported:new Date().toISOString(), punto:myPunto(), evento:CFG.evento, orders:orders, photos:photos, cierres:CIERRES};
   saveFile('Respaldo_'+fbase()+'.json', JSON.stringify(data), 'application/json');
 }
 $('#bkExport').addEventListener('click', exportBackup);
-$('#bkImport').addEventListener('click', ()=>$('#fileBk').click());
+$('#bkImport').addEventListener('click', ()=>requireAdmin('Importar el respaldo de otro celular suma sus pedidos a este.', ()=>$('#fileBk').click()));
 $('#fileBk').addEventListener('change', async e=>{
   const f = e.target.files[0]; e.target.value=''; if(!f) return;
   try{
@@ -1034,33 +1239,37 @@ $('#fileBk').addEventListener('change', async e=>{
     let added=0, skipped=0;
     for(const o of data.orders){ if(orders.some(x=>x.id===o.id)){ skipped++; continue; } await dbPut('orders',o); orders.push(o); added++; }
     for(const p of (data.photos||[])){ if(p && p.id) await dbPut('photos',p); }
+    if(data.cierres) Object.keys(data.cierres).forEach(p=>{ if(PUNTOS[p] && p!==myPunto()) CIERRES[p]=data.cierres[p]; });
+    saveCierres(CIERRES);
     renderAll(); toast('Importados '+added+' pedido(s)'+(skipped?' · '+skipped+' ya existían':''), 4000);
   }catch(err){ toast('El archivo no es un respaldo válido de esta app', 4000); }
 });
-$('#wipeBtn').addEventListener('click', ()=>{
-  $('#sheet').innerHTML = '<h2>Borrar todo</h2><p>Se eliminarán <b>'+orders.length+' pedidos</b> y sus capturas de este celular. Esto no se puede deshacer. Exporta el respaldo antes.</p><div class="field"><label>Escribe BORRAR para confirmar</label><input id="wipeIn" autocomplete="off"></div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-no>Cancelar</button><button class="btn red" data-yes>Borrar</button></div>';
+$('#wipeBtn').addEventListener('click', ()=>requireAdmin('Borrar elimina todos los pedidos y fotos de este celular.', ()=>{
+  $('#sheet').innerHTML = '<h2>Borrar todo</h2><p>Se eliminarán <b>'+orders.length+' pedidos</b>, sus capturas y los cierres de caja de este celular. Esto no se puede deshacer. Exporta el respaldo antes.</p><div class="field"><label>Escribe BORRAR para confirmar</label><input id="wipeIn" autocomplete="off"></div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-no>Cancelar</button><button class="btn red" data-yes>Borrar</button></div>';
   $('#modal').classList.add('on');
   $('#sheet').onclick = async ev=>{
     if(ev.target.closest('[data-no]')) return closeModal();
     if(ev.target.closest('[data-yes]')){ if($('#wipeIn').value.trim().toUpperCase()!=='BORRAR'){ toast('Escribe BORRAR'); return; }
-      await dbClear('orders'); await dbClear('photos'); orders=[]; Object.keys(localStorage).filter(k=>k.startsWith('pp_seq_')||k.startsWith('pp_real_')).forEach(k=>{ try{localStorage.removeItem(k);}catch(e){} });
+      await dbClear('orders'); await dbClear('photos'); orders=[]; CIERRES={}; lotePend=[];
+      Object.keys(localStorage).filter(k=>k.startsWith('pp_seq_')||k.startsWith('pp_real_')||k.startsWith('pp_obs_')||k==='pp_cierres').forEach(k=>{ try{localStorage.removeItem(k);}catch(e){} });
       closeModal(); renderAll(); toast('Pedidos borrados'); }
   };
-});
+}));
 
 /* ================= AJUSTES ================= */
 function renderConfig(){
-  $('#cfgEvento').value = CFG.evento; $('#cfgMarca').value = CFG.marca; $('#cfgCaja').value = CFG.caja; $('#cfgCajero').value = CFG.cajero||'';
+  $('#cfgEvento').value = CFG.evento; $('#cfgMarca').value = CFG.marca; $('#cfgCaja').value = myPunto()||'R'; $('#cfgCajero').value = CFG.cajero||'';
   $('#cfgMakis').innerHTML = CFG.makis.map((m,i)=>'<div class="row" style="margin-top:8px"><span class="grow">'+esc(m.name)+'</span><span class="muted small">S/</span><input data-mp="'+i+'" type="number" step="0.5" min="0" inputmode="decimal" value="'+m.price+'" style="width:90px;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:right;background:#FFFBE6"></div>').join('');
   $('#cfgPokePrice').value = CFG.poke.price || '';
   $('#cfgGroups').innerHTML = CFG.poke.groups.map((g,i)=>'<div class="card" style="margin-top:10px;background:#FBFCFA" data-gi="'+i+'"><div class="row"><input data-gn value="'+esc(g.name)+'" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;font-weight:700"><span class="small muted">Máx.</span><input data-gm type="number" min="0" value="'+(+g.max||0)+'" style="width:60px;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center"><button class="btn sm red" data-gdel>✕</button></div><div class="field"><textarea data-go>'+esc(g.options.map(o=>o.n+(o.x?' | '+o.x:'')).join('\n'))+'</textarea></div></div>').join('');
 }
+$('#pinChange').addEventListener('click', ()=>{ lsSet('pp_pin',''); adminUntil=0; requireAdmin('', ()=>{}); });
 $('#cfgGroups').addEventListener('click', e=>{ const b=e.target.closest('[data-gdel]'); if(!b) return; b.closest('[data-gi]').remove(); });
 $('#addGroup').addEventListener('click', ()=>{ const d=document.createElement('div'); d.className='card'; d.style.cssText='margin-top:10px;background:#FBFCFA'; d.dataset.gi='new'; d.innerHTML='<div class="row"><input data-gn placeholder="Nombre del grupo" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;font-weight:700"><span class="small muted">Máx.</span><input data-gm type="number" min="0" value="0" style="width:60px;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center"><button class="btn sm red" data-gdel>✕</button></div><div class="field"><textarea data-go placeholder="Una opción por línea"></textarea></div>'; $('#cfgGroups').appendChild(d); });
 $('#cfgSave').addEventListener('click', ()=>{
   CFG.evento = $('#cfgEvento').value.trim() || 'Evento';
   CFG.marca = $('#cfgMarca').value.trim();
-  CFG.caja = ($('#cfgCaja').value.trim() || 'A').toUpperCase();
+  const np = $('#cfgCaja').value; if(np!==CFG.caja){ CFG.caja = np; repScope = null; }
   CFG.cajero = $('#cfgCajero').value.trim();
   document.querySelectorAll('[data-mp]').forEach(inp=>{ const v=parseFloat(inp.value); if(!isNaN(v) && v>=0) CFG.makis[+inp.dataset.mp].price = v; });
   const pp = parseFloat($('#cfgPokePrice').value); CFG.poke.price = isNaN(pp)?0:pp;
@@ -1072,13 +1281,14 @@ $('#cfgSave').addEventListener('click', ()=>{
     if(options.length) groups.push({name, max, options});
   });
   CFG.poke.groups = groups;
-  // actualizar precios de makis en el carrito actual
+  // actualizar precios de la carta en el carrito actual
   cart.lines.forEach(l=>{ if(l.kind==='maki'){ const m=CFG.makis.find(x=>x.id===l.pid); if(m) l.unit=m.price; } });
   saveConfigLS(); renderAll(); toast('Ajustes guardados');
 });
 
 /* ================= NAV ================= */
 function show(v){
+  if(v!=='ajustes') adminUntil = 0; // al salir de Ajustes se vuelve a bloquear
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
   if(v==='reporte') renderReport();
@@ -1086,7 +1296,10 @@ function show(v){
   if(v==='ajustes') renderConfig();
   window.scrollTo(0,0);
 }
-$('#tabs').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(b) show(b.dataset.v); });
+$('#tabs').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(!b) return;
+  if(b.dataset.v==='ajustes') requireAdmin('Ajustes es solo para el administrador (precios, carta, punto de venta).', ()=>show('ajustes'));
+  else show(b.dataset.v); });
+$('#hdrCaja').addEventListener('click', ()=>requireAdmin('Cambiar el punto de venta de este celular.', ()=>askPunto(true)));
 
 function renderAll(){ renderHeader(); renderCart(); renderOrders(); if($('#v-reporte').classList.contains('on')) renderReport(); if($('#v-ajustes').classList.contains('on')) renderConfig(); }
 
@@ -1096,6 +1309,7 @@ openDB().then(async ()=>{
   if(!DB) toast('Aviso: este navegador no guarda datos. Exporta respaldos seguido.', 5000);
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   renderAll();
+  askPunto(false);
 });
 // expuesto solo para pruebas
 window.__pp = {parseOrder:t=>parseOrder(t)};
