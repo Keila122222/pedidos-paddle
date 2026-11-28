@@ -321,7 +321,7 @@ const DEFAULT_CONFIG = {
     {id:'tarta',cat:'Postres',name:'Tarta de queso con caramelo de miso',price:28}
   ],
   poke:{
-    name:'Arma tu poke', price:0,
+    name:'Arma tu poke', price:30,
     groups:[
       {name:'Base', max:1, options:[{n:'Arroz de sushi',x:0},{n:'Quinua',x:0}]},
       {name:'Proteína', max:1, options:[{n:'Spicy tuna',x:0},{n:'Salmón',x:0},{n:'Ebi furai',x:0},{n:'Hot shrimp',x:0}]},
@@ -337,6 +337,7 @@ function loadConfig(){
   try{
     const c = JSON.parse(localStorage.getItem('pp_cfg')||'null');
     if(c && c.makis && c.poke){
+      if(!(+c.poke.price>0)) c.poke.price = 30; // precio confirmado del evento
       if(c.v===CFG_VERSION) return c;
       // migración: carta nueva, se conserva lo configurado del evento y del poke
       d.evento=c.evento||d.evento; d.marca=c.marca||d.marca; d.caja=c.caja||d.caja; d.cajero=c.cajero||''; d.poke=c.poke;
